@@ -7,6 +7,7 @@ import dev.tensor.misc.imp.hack.Category;
 import dev.tensor.misc.imp.hack.Hack;
 import dev.tensor.misc.imp.hack.render.Render3DHack;
 import dev.tensor.misc.imp.setting.settings.BooleanSetting;
+import dev.tensor.misc.imp.setting.settings.EnumSetting;
 import dev.tensor.misc.imp.setting.settings.IntegerSetting;
 
 /**
@@ -36,6 +37,11 @@ public final class WorldTime extends Render3DHack {
         }
     };
     public final IntegerSetting rate = new IntegerSetting("Rotate Rate", 4000, 100, 18000, "Ticks Per Second", "How many ticks the world time will advance per second.");
+    public final EnumSetting rotateRange = new EnumSetting("Rotate Range", RotateMode.Full, new String[]{
+            "This is the range of times rotate will cover..",
+            "Full® Rotates an entire Minecraft day.",
+            "Stars® Rotates only the time when stars are visible."
+    });
 
     private long rotatedTime = 0L;
     private long timeMS = System.currentTimeMillis();
@@ -60,8 +66,21 @@ public final class WorldTime extends Render3DHack {
 
         long newRotatedTime = this.rotatedTime + diffTime;
 
+        if (this.rotateRange.getValue().equals(RotateMode.Full)) {
+            if (newRotatedTime > 24000) {
+                newRotatedTime = newRotatedTime - 24000;
+            }
+
+        } else {
+            if (newRotatedTime > 22000) {
+                newRotatedTime = (newRotatedTime - 22000) + 14000;
+            }
+        }
+
         if (newRotatedTime > 24000) {
-            newRotatedTime = newRotatedTime - 24000;
+            newRotatedTime = 24000;
+        } else if (newRotatedTime < 0) {
+            newRotatedTime = 0;
         }
 
         this.rotatedTime = newRotatedTime;
@@ -80,5 +99,10 @@ public final class WorldTime extends Render3DHack {
     public void resetRotatedTime() {
         this.timeMS = System.currentTimeMillis();
         this.rotatedTime = 0L;
+    }
+
+    public enum RotateMode {
+        Full,
+        Stars
     }
 }
