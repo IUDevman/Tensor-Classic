@@ -8,6 +8,7 @@ import dev.tensor.backend.events.EventCache;
 import dev.tensor.backend.events.constant.WeatherEvent;
 import dev.tensor.backend.events.variable.PlayerJoinLeaveWorldEvent;
 import dev.tensor.backend.events.variable.VelocityEvent;
+import dev.tensor.backend.events.variable.WorldTimeEvent;
 import dev.tensor.misc.imp.Globals;
 import net.minecraft.src.Entity;
 import net.minecraft.src.EntityOtherPlayerMP;
@@ -140,6 +141,21 @@ public abstract class WorldMixin implements Globals {
             EntityOtherPlayerMP otherPlayerMP = (EntityOtherPlayerMP) entity;
 
             EventCache.getCachedEvent(PlayerJoinLeaveWorldEvent.class).withVariables(PlayerJoinLeaveWorldEvent.Type.KILL_OR_LEAVE, otherPlayerMP).call(true);
+        }
+    }
+
+    @Inject(method = "getCelestialAngle", at = @At("HEAD"), cancellable = true)
+    public void tensor_onGetCelestialAngle(float randomTicks, CallbackInfoReturnable<Float> cir) {
+        if (this.failsNullCheck()) {
+            return;
+        }
+
+        if (this.shouldCallEvent(WorldTimeEvent.class)) {
+            WorldTimeEvent event = EventCache.getCachedEvent(WorldTimeEvent.class).withVariables(-1L).call(true);
+
+            if (event.isCancelled() && event.hasNewTime()) {
+                cir.setReturnValue(this.getWorld().worldProvider.calculateCelestialAngle(event.newTime, randomTicks));
+            }
         }
     }
 }

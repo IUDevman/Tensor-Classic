@@ -2,6 +2,7 @@ package dev.tensor.feature.hacks;
 
 import dev.tensor.backend.events.constant.ChangeWorldEvent;
 import dev.tensor.backend.events.variable.RenderSkyEvent;
+import dev.tensor.backend.events.variable.WorldTimeEvent;
 import dev.tensor.misc.event.EventAction;
 import dev.tensor.misc.event.imp.EventPriority;
 import dev.tensor.misc.helpers.block.BlockList;
@@ -22,6 +23,7 @@ import org.lwjgl.input.Keyboard;
 @Hack.Info(name = "Xray", category = Category.Render, bind = Keyboard.KEY_X, description = "Allows you to see defined blocks (such as ores) through the world.")
 public final class Xray extends Hack {
 
+    public final BooleanSetting forceDay = new BooleanSetting("Force Daylight", false, "Sets the time to 12:00pm (daylight).");
     public final BooleanSetting clouds = new BooleanSetting("Render Clouds", true, "Render clouds when Xray is enabled.");
     public final BooleanSetting opacity = new BooleanSetting("Opacity", true, "Enable to render the world at a lower defined opacity.") {
 
@@ -147,6 +149,14 @@ public final class Xray extends Hack {
     @SuppressWarnings("unused")
     private final EventAction<RenderSkyEvent> renderSkyEventAction = this.addHackEventAction(new EventAction<>(RenderSkyEvent.class, event -> {
         if (event.type.equals(RenderSkyEvent.Type.FOG_FLUIDS)) {
+            event.cancel();
+        }
+    }));
+
+    @SuppressWarnings("unused")
+    private final EventAction<WorldTimeEvent> worldTimeEventAction = this.addHackEventAction(new EventAction<>(WorldTimeEvent.class, EventPriority.Highest, event -> {
+        if (this.forceDay.getValue()) {
+            event.newTime = 6000L;
             event.cancel();
         }
     }));
