@@ -223,24 +223,24 @@ public final class RenderGlobalMixin implements Globals {
 
         Vec3D customColor = customSky.getCustomColor();
 
-        GL11.glDisable(3553);
+        GL11.glDisable(GL11.GL_TEXTURE_2D);
 
         GL11.glColor4f((float) customColor.xCoord, (float) customColor.yCoord, (float) customColor.zCoord, 1F);
 
         GL11.glDepthMask(false);
-        GL11.glEnable(2912);
+        GL11.glEnable(GL11.GL_FOG);
 
         GL11.glColor4f((float) customColor.xCoord, (float) customColor.yCoord, (float) customColor.zCoord, 1F);
 
         GL11.glCallList(this.glSkyList);
 
-        GL11.glDisable(2912);
-        GL11.glDisable(3008);
-        GL11.glEnable(3042);
-        GL11.glBlendFunc(770, 771);
+        GL11.glDisable(GL11.GL_FOG);
+        GL11.glDisable(GL11.GL_ALPHA_TEST);
+        GL11.glEnable(GL11.GL_BLEND);
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         RenderHelper.disableStandardItemLighting();
-        GL11.glEnable(3553);
-        GL11.glBlendFunc(770, 1);
+        GL11.glEnable(GL11.GL_TEXTURE_2D);
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, 1);
 
         GL11.glPushMatrix();
 
@@ -252,7 +252,7 @@ public final class RenderGlobalMixin implements Globals {
         GL11.glRotatef(0.0F, 0.0F, 0.0F, 1.0F);
         GL11.glRotatef(this.getWorld().getCelestialAngle(renderTicks) * 360.0F, 1.0F, 0.0F, 0.0F);
 
-        GL11.glBindTexture(3553, this.getRenderEngine().getTexture("/terrain/sun.png"));
+        GL11.glBindTexture(GL11.GL_TEXTURE_2D, this.getRenderEngine().getTexture("/terrain/sun.png"));
 
         Tessellator.instance.startDrawingQuads();
 
@@ -265,7 +265,7 @@ public final class RenderGlobalMixin implements Globals {
 
         Tessellator.instance.draw();
 
-        GL11.glBindTexture(3553, this.getRenderEngine().getTexture("/terrain/moon.png"));
+        GL11.glBindTexture(GL11.GL_TEXTURE_2D, this.getRenderEngine().getTexture("/terrain/moon.png"));
 
         Tessellator.instance.startDrawingQuads();
 
@@ -278,7 +278,7 @@ public final class RenderGlobalMixin implements Globals {
 
         Tessellator.instance.draw();
 
-        GL11.glDisable(3553);
+        GL11.glDisable(GL11.GL_TEXTURE_2D);
 
         float starBrightness = this.getWorld().getStarBrightness(renderTicks) * celestialBrightness;
 
@@ -288,19 +288,19 @@ public final class RenderGlobalMixin implements Globals {
         }
 
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glDisable(3042);
-        GL11.glEnable(3008);
-        GL11.glEnable(2912);
+        GL11.glDisable(GL11.GL_BLEND);
+        GL11.glEnable(GL11.GL_ALPHA_TEST);
+        GL11.glEnable(GL11.GL_FOG);
 
         GL11.glPopMatrix();
 
         GL11.glColor4f((float) customColor.xCoord, (float) customColor.yCoord, (float) customColor.zCoord, 1F);
 
-        GL11.glDisable(3553);
+        GL11.glDisable(GL11.GL_TEXTURE_2D);
 
         GL11.glCallList(this.glSkyList2);
 
-        GL11.glEnable(3553);
+        GL11.glEnable(GL11.GL_TEXTURE_2D);
         GL11.glDepthMask(true);
 
         ci.cancel();
