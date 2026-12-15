@@ -252,31 +252,31 @@ public final class RenderGlobalMixin implements Globals {
         GL11.glRotatef(0.0F, 0.0F, 0.0F, 1.0F);
         GL11.glRotatef(this.getWorld().getCelestialAngle(renderTicks) * 360.0F, 1.0F, 0.0F, 0.0F);
 
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, this.getRenderEngine().getTexture("/terrain/sun.png"));
-
-        Tessellator.instance.startDrawingQuads();
-
         if (customSky.renderSun.getValue()) {
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, this.getRenderEngine().getTexture("/terrain/sun.png"));
+
+            Tessellator.instance.startDrawingQuads();
+
             Tessellator.instance.addVertexWithUV(-30.0F, 100.0F, -30.0F, 0.0F, 0.0F);
             Tessellator.instance.addVertexWithUV(30.0F, 100.0F, -30.0F, 1.0F, 0.0F);
             Tessellator.instance.addVertexWithUV(30.0F, 100.0F, 30.0F, 1.0F, 1.0F);
             Tessellator.instance.addVertexWithUV(-30.0F, 100.0F, 30.0F, 0.0F, 1.0F);
+
+            Tessellator.instance.draw();
         }
 
-        Tessellator.instance.draw();
-
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, this.getRenderEngine().getTexture("/terrain/moon.png"));
-
-        Tessellator.instance.startDrawingQuads();
-
         if (customSky.renderMoon.getValue()) {
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, this.getRenderEngine().getTexture("/terrain/moon.png"));
+
+            Tessellator.instance.startDrawingQuads();
+
             Tessellator.instance.addVertexWithUV(-20.0F, -100.0F, 20.0F, 1.0F, 1.0F);
             Tessellator.instance.addVertexWithUV(20.0F, -100.0F, 20.0F, 0.0F, 1.0F);
             Tessellator.instance.addVertexWithUV(20.0F, -100.0F, -20.0F, 0.0F, 0.0F);
             Tessellator.instance.addVertexWithUV(-20.0F, -100.0F, -20.0F, 1.0F, 0.0F);
-        }
 
-        Tessellator.instance.draw();
+            Tessellator.instance.draw();
+        }
 
         GL11.glDisable(GL11.GL_TEXTURE_2D);
 
