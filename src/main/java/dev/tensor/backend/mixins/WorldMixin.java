@@ -9,6 +9,7 @@ import dev.tensor.backend.events.constant.WeatherEvent;
 import dev.tensor.backend.events.variable.PlayerJoinLeaveWorldEvent;
 import dev.tensor.backend.events.variable.VelocityEvent;
 import dev.tensor.backend.events.variable.WorldTimeEvent;
+import dev.tensor.feature.hacks.CustomSky;
 import dev.tensor.misc.imp.Globals;
 import net.minecraft.src.Entity;
 import net.minecraft.src.EntityOtherPlayerMP;
@@ -157,5 +158,35 @@ public abstract class WorldMixin implements Globals {
                 cir.setReturnValue(this.getWorld().worldProvider.calculateCelestialAngle(event.newTime, randomTicks));
             }
         }
+    }
+
+    @Inject(method = "func_4079_a", at = @At("HEAD"), cancellable = true)
+    public void tensor_onGetSkyColor1(Entity entity, float randomTicks, CallbackInfoReturnable<Vec3D> cir) {
+        if (this.failsNullCheck()) {
+            return;
+        }
+
+        CustomSky customSky = this.getHackManager().getHack(CustomSky.class);
+
+        if (customSky == null || !customSky.isEnabled()) {
+            return;
+        }
+
+        cir.setReturnValue(customSky.getCustomColor());
+    }
+
+    @Inject(method = "func_628_d", at = @At("HEAD"), cancellable = true)
+    public void tensor_onGetSkyColor2(float randomTicks, CallbackInfoReturnable<Vec3D> cir) {
+        if (this.failsNullCheck()) {
+            return;
+        }
+
+        CustomSky customSky = this.getHackManager().getHack(CustomSky.class);
+
+        if (customSky == null || !customSky.isEnabled()) {
+            return;
+        }
+
+        cir.setReturnValue(customSky.getCustomColor());
     }
 }

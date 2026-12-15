@@ -10,11 +10,13 @@ import dev.tensor.backend.events.variable.RenderEntityEvent;
 import dev.tensor.backend.events.variable.RenderSelectionBoxEvent;
 import dev.tensor.backend.events.variable.RenderSkyEvent;
 import dev.tensor.feature.hacks.Chams;
+import dev.tensor.feature.hacks.CustomSky;
 import dev.tensor.misc.helpers.extensions.TensorImageBuffer;
 import dev.tensor.misc.imp.Globals;
 import net.minecraft.src.*;
 import org.lwjgl.opengl.GL11;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -28,6 +30,15 @@ import java.awt.*;
 
 @Mixin(value = RenderGlobal.class, priority = MixinPriority.VALUE)
 public final class RenderGlobalMixin implements Globals {
+
+    @Shadow
+    private int glSkyList;
+
+    @Shadow
+    private int starGLCallList;
+
+    @Shadow
+    private int glSkyList2;
 
     @Inject(method = "renderClouds", at = @At("HEAD"), cancellable = true)
     public void tensor_onRenderClouds(float partialTicks, CallbackInfo ci) {
@@ -192,5 +203,106 @@ public final class RenderGlobalMixin implements Globals {
         }
 
         return entity.isInRangeToRenderVec3D(camera);
+    }
+
+    @Inject(method = "renderSky", at = @At("HEAD"), cancellable = true)
+    public void tensor_onRenderSky(float renderTicks, CallbackInfo ci) {
+        if (this.failsNullCheck()) {
+            return;
+        }
+
+        if (this.isNetherNullSafe()) {
+            return;
+        }
+
+        CustomSky customSky = this.getHackManager().getHack(CustomSky.class);
+
+        if (customSky == null || !customSky.isEnabled()) {
+            return;
+        }
+
+        Vec3D customColor = customSky.getCustomColor();
+
+        GL11.glDisable(3553);
+
+        GL11.glColor4f((float) customColor.xCoord, (float) customColor.yCoord, (float) customColor.zCoord, 1F);
+
+        GL11.glDepthMask(false);
+        GL11.glEnable(2912);
+
+        GL11.glColor4f((float) customColor.xCoord, (float) customColor.yCoord, (float) customColor.zCoord, 1F);
+
+        GL11.glCallList(this.glSkyList);
+
+        GL11.glDisable(2912);
+        GL11.glDisable(3008);
+        GL11.glEnable(3042);
+        GL11.glBlendFunc(770, 771);
+        RenderHelper.disableStandardItemLighting();
+        GL11.glEnable(3553);
+        GL11.glBlendFunc(770, 1);
+
+        GL11.glPushMatrix();
+
+        float celestialBrightness = 1.0F - this.getWorld().func_27162_g(renderTicks);
+
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, celestialBrightness);
+
+        GL11.glTranslatef(0F, 0F, 0F);
+        GL11.glRotatef(0.0F, 0.0F, 0.0F, 1.0F);
+        GL11.glRotatef(this.getWorld().getCelestialAngle(renderTicks) * 360.0F, 1.0F, 0.0F, 0.0F);
+
+        GL11.glBindTexture(3553, this.getRenderEngine().getTexture("/terrain/sun.png"));
+
+        Tessellator.instance.startDrawingQuads();
+
+        if (customSky.renderSun.getValue()) {
+            Tessellator.instance.addVertexWithUV(-30.0F, 100.0F, -30.0F, 0.0F, 0.0F);
+            Tessellator.instance.addVertexWithUV(30.0F, 100.0F, -30.0F, 1.0F, 0.0F);
+            Tessellator.instance.addVertexWithUV(30.0F, 100.0F, 30.0F, 1.0F, 1.0F);
+            Tessellator.instance.addVertexWithUV(-30.0F, 100.0F, 30.0F, 0.0F, 1.0F);
+        }
+
+        Tessellator.instance.draw();
+
+        GL11.glBindTexture(3553, this.getRenderEngine().getTexture("/terrain/moon.png"));
+
+        Tessellator.instance.startDrawingQuads();
+
+        if (customSky.renderMoon.getValue()) {
+            Tessellator.instance.addVertexWithUV(-20.0F, -100.0F, 20.0F, 1.0F, 1.0F);
+            Tessellator.instance.addVertexWithUV(20.0F, -100.0F, 20.0F, 0.0F, 1.0F);
+            Tessellator.instance.addVertexWithUV(20.0F, -100.0F, -20.0F, 0.0F, 0.0F);
+            Tessellator.instance.addVertexWithUV(-20.0F, -100.0F, -20.0F, 1.0F, 0.0F);
+        }
+
+        Tessellator.instance.draw();
+
+        GL11.glDisable(3553);
+
+        float starBrightness = this.getWorld().getStarBrightness(renderTicks) * celestialBrightness;
+
+        if (starBrightness > 0.0F && customSky.renderStars.getValue()) {
+            GL11.glColor4f(starBrightness, starBrightness, starBrightness, starBrightness);
+            GL11.glCallList(this.starGLCallList);
+        }
+
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GL11.glDisable(3042);
+        GL11.glEnable(3008);
+        GL11.glEnable(2912);
+
+        GL11.glPopMatrix();
+
+        GL11.glColor4f((float) customColor.xCoord, (float) customColor.yCoord, (float) customColor.zCoord, 1F);
+
+        GL11.glDisable(3553);
+
+        GL11.glCallList(this.glSkyList2);
+
+        GL11.glEnable(3553);
+        GL11.glDepthMask(true);
+
+        ci.cancel();
     }
 }

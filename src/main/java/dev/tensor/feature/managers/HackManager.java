@@ -84,6 +84,7 @@ public final class HackManager implements Manager {
         this.addHack(new Coordinates());
         this.addHack(new CustomClouds());
         this.addHack(new CustomFog());
+        this.addHack(new CustomSky());
         this.addHack(new DeathCoords());
         this.addHack(new DiscordRPC());
         this.addHack(new EntityESP());

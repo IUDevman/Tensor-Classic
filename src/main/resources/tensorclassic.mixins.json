@@ -17,6 +17,8 @@
     "EntityPlayerMixin",
     "NetworkManagerMixin",
     "WorldMixin",
+    "WorldProviderHellMixin",
+    "WorldProviderMixin",
     "accessors.ChunkProviderAccessor",
     "accessors.EntityAccessor",
     "accessors.ItemToolAccessor",
