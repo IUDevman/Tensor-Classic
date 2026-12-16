@@ -29,4 +29,11 @@ public final class CustomSky extends Hack {
 
         return Vec3D.createVector(this.overworldColor.getValueRainbow().getRed() / 255F, this.overworldColor.getValueRainbow().getGreen() / 255F, this.overworldColor.getValueRainbow().getBlue() / 255F);
     }
+
+    /**
+     * @see dev.tensor.backend.mixins.RenderGlobalMixin
+     * @see dev.tensor.backend.mixins.WorldMixin
+     * @see dev.tensor.backend.mixins.WorldProviderMixin
+     * @see dev.tensor.backend.mixins.WorldProviderHellMixin
+     */
 }

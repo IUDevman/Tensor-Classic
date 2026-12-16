@@ -152,6 +152,7 @@ public final class HackManager implements Manager {
         this.addHack(new Tracers());
         this.addHack(new Translate());
         this.addHack(new Velocity());
+        this.addHack(new ViewModel());
         this.addHack(new VisualRange());
         this.addHack(new Waypoints());
         this.addHack(new Welcomer());
