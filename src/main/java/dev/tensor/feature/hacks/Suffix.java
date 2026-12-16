@@ -100,7 +100,9 @@ public final class Suffix extends Hack {
         Radium,
         Infinity,
         GameSense,
+        CyberHack,
         MaybeAClient,
-        FreeCliff
+        FreeCliff,
+        Cliff
     }
 }
