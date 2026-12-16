@@ -10,6 +10,7 @@ import dev.tensor.feature.hacks.ViewModel;
 import dev.tensor.misc.imp.Globals;
 import net.minecraft.src.*;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL12;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -166,9 +167,9 @@ public abstract class ItemRendererMixin implements Globals {
             GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
             GL11.glRotatef(rotateY * -85.0F, 0.0F, 0.0F, 1.0F);
 
-            GL11.glEnable(32826);
+            GL11.glEnable(GL12.GL_RESCALE_NORMAL);
 
-            GL11.glBindTexture(3553, this.getRenderEngine().getTextureForDownloadableImage(this.getPlayer().skinUrl, this.getPlayer().getEntityTexture()));
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, this.getRenderEngine().getTextureForDownloadableImage(this.getPlayer().skinUrl, this.getPlayer().getEntityTexture()));
 
             for (int i = 0; i < 2; ++i) {
                 GL11.glPushMatrix();
@@ -256,7 +257,7 @@ public abstract class ItemRendererMixin implements Globals {
             GL11.glRotatef(MathHelper.sin(MathHelper.sqrt_float(this.getPlayer().getSwingProgress(renderPartialTicks)) * (float) Math.PI) * 70.0F, 0.0F, 1.0F, 0.0F);
             GL11.glRotatef(-MathHelper.sin(this.getPlayer().getSwingProgress(renderPartialTicks) * this.getPlayer().getSwingProgress(renderPartialTicks) * (float) Math.PI) * 20.0F, 0.0F, 0.0F, 1.0F);
 
-            GL11.glBindTexture(3553, this.getRenderEngine().getTextureForDownloadableImage(this.getPlayer().skinUrl, this.getPlayer().getEntityTexture()));
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, this.getRenderEngine().getTextureForDownloadableImage(this.getPlayer().skinUrl, this.getPlayer().getEntityTexture()));
 
             GL11.glTranslatef(-1.0F, 3.6F, 3.5F);
             GL11.glRotatef(120.0F, 0.0F, 0.0F, 1.0F);
@@ -279,7 +280,7 @@ public abstract class ItemRendererMixin implements Globals {
             GL11.glPopMatrix();
         }
 
-        GL11.glDisable(32826);
+        GL11.glDisable(GL12.GL_RESCALE_NORMAL);
         RenderHelper.disableStandardItemLighting();
 
         ci.cancel();
