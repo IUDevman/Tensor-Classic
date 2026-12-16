@@ -147,25 +147,6 @@ public final class KillAura extends Render3DHack {
             }
         });
 
-        for (Entity entity : this.getFilteredLoadedEntities()) {
-            if (entity == this.getPlayer() || entity instanceof FakePlayer) {
-                continue;
-            }
-
-            if (this.shouldAttackEntity(entity)) {
-
-                if (!this.behindWalls.getValue() && !this.isEntityVisible(entity, playerX, playerY, playerZ)) {
-                    continue;
-                }
-
-                double distance = this.getDistance(entity.posX - playerX, entity.posY - playerY, entity.posZ - playerZ);
-
-                if (distance <= this.range.getValue()) {
-                    entitiesToKill.put(entity, distance);
-                }
-            }
-        }
-
         if (entitiesToKill.isEmpty()) {
             return;
         }
