@@ -50,6 +50,10 @@ public final class RotationManager implements Manager {
     }
 
     public void addToRotationQueue(Rotation rotation, int priority) {
+        if (rotation.alwaysSendPacket && this.rotationMode != Mode.Packet) {
+            this.sendPacketBypass(new Packet12PlayerLook(rotation.yaw, rotation.pitch, true));
+        }
+
         switch (this.rotationMode) {
             case None:
                 break;

@@ -12,6 +12,7 @@ public enum RenderOrder {
     WolfOwner(30),
     LogoutSpots(40),
     Waypoints(50),
+    Aimbot(55),
     KillAura(60),
     EntityESP(70),
     BreadCrumbs(80),

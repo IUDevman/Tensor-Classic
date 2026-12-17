@@ -51,6 +51,7 @@ public final class HackManager implements Manager {
 
     @Override
     public void onLoad(TensorLogger LOGGER) {
+        this.addHack(new Aimbot());
         this.addHack(new AltAccounts());
         this.addHack(new AntiFireball());
         this.addHack(new AntiKnockback());

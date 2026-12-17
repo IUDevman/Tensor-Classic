@@ -10,7 +10,8 @@ public enum RotationPriority {
     Scaffold(20),
     Nuker(30),
     AntiFireball(35),
-    KillAura(40);
+    KillAura(40),
+    Aimbot(45);
 
     public static final int PLUGIN_PRIORITY_DEFAULT = 25;
 
