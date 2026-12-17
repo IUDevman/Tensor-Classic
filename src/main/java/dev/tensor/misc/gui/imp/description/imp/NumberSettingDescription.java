@@ -73,7 +73,6 @@ public final class NumberSettingDescription implements GUIDescription {
     }
 
     private String getDefaultValueMessage() {
-
         String defaultValue = "";
 
         if (this.setting instanceof IntegerSetting) {
