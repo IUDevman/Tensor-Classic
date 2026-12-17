@@ -32,6 +32,7 @@ public final class Aimbot extends Render3DHack {
         return RenderOrder.Aimbot;
     }
 
+    public final BooleanSetting autoFire = new BooleanSetting("Auto Fire", true, "Enable to automatically shoot arrows at the target.");
     public final BooleanSetting players = new BooleanSetting("Players", true, "Enable to target players.");
     public final BooleanSetting ignoreFriends = new BooleanSetting("Ignore Friends", true, "Enable to not target friends.");
     public final EnumSetting animals = new EnumSetting("Animals", Attack.None, new String[]{
@@ -371,10 +372,20 @@ public final class Aimbot extends Render3DHack {
     private void attackEntity(EntityRayCastHelper entity) {
         Rotation rotation = entity.getRotationTo();
 
-        this.getRotationManager().addToRotationQueue(rotation, RotationPriority.Aimbot);
+        if (rotation == null) {
+            return;
+        }
 
-        this.sendPacketBypass(new Packet15Place(-1, -1, -1, 255, this.getInventory().getCurrentItem()));
-        this.removeAnArrow();
+        if (this.autoFire.getValue()) {
+            this.getRotationManager().addToRotationQueue(rotation, RotationPriority.Aimbot);
+
+            this.sendPacketBypass(new Packet15Place(-1, -1, -1, 255, this.getInventory().getCurrentItem()));
+            this.removeAnArrow();
+            return;
+        }
+
+        this.getPlayer().rotationPitch = rotation.pitch;
+        this.getPlayer().rotationYaw = rotation.yaw;
     }
 
     private void removeAnArrow() {
