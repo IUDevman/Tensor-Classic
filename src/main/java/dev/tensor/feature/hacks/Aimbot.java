@@ -34,7 +34,7 @@ public final class Aimbot extends Render3DHack {
     }
 
     public final BooleanSetting autoFire = new BooleanSetting("Auto Fire", true, "Enable to automatically shoot arrows at the target.");
-    public final BooleanSetting targetFrustrum = new BooleanSetting("Target Frustrum", false, "Enable to only target entities in your frustrum view");
+    public final BooleanSetting targetFrustrum = new BooleanSetting("Target Frustrum", false, "Enable to only target entities in your frustrum view.");
     public final BooleanSetting players = new BooleanSetting("Players", true, "Enable to target players.");
     public final BooleanSetting ignoreFriends = new BooleanSetting("Ignore Friends", true, "Enable to not target friends.");
     public final EnumSetting animals = new EnumSetting("Animals", Attack.None, new String[]{

@@ -25,7 +25,7 @@ public final class NumberSettingDescription implements GUIDescription {
     public NumberSettingDescription(NumberSetting<?> setting) {
         this.setting = setting;
 
-        String combinedDescription = ChatColor.YELLOW.text() + this.setting.getName() + ":" + ChatColor.WHITE.text() + " " + this.setting.getDescription() + this.getMinMaxMessage() + this.getUnitsMessage();
+        String combinedDescription = ChatColor.YELLOW.text() + this.setting.getName() + ":" + ChatColor.WHITE.text() + " " + this.setting.getDescription() + this.getMinMaxMessage() + this.getDefaultValueMessage() + this.getUnitsMessage();
 
         this.addDescriptionToArray(combinedDescription, this.queuedMessages);
 
@@ -70,6 +70,20 @@ public final class NumberSettingDescription implements GUIDescription {
         }
 
         return returnVal;
+    }
+
+    private String getDefaultValueMessage() {
+
+        String defaultValue = "";
+
+        if (this.setting instanceof IntegerSetting) {
+            defaultValue = this.setting.getDefaultValue().toString();
+
+        } else if (this.setting instanceof DoubleSetting) {
+            defaultValue = ((DoubleSetting) this.setting).getFormattedFromValue(((DoubleSetting) this.setting).getDefaultValue());
+        }
+
+        return " " + ChatColor.LIGHT_GRAY.text() + "Default value = " + ChatColor.AQUA.text() + defaultValue + ChatColor.LIGHT_GRAY.text() + ".";
     }
 
     private String getUnitsMessage() {

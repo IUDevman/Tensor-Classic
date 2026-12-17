@@ -26,7 +26,7 @@ public final class EnumSettingDescription implements GUIDescription {
             return;
         }
 
-        String mainDescription = ChatColor.YELLOW.text() + this.setting.getName() + ":" + ChatColor.WHITE.text() + " " + this.setting.getEnumDescription()[0];
+        String mainDescription = ChatColor.YELLOW.text() + this.setting.getName() + ":" + ChatColor.WHITE.text() + " " + this.setting.getEnumDescription()[0] + " Default value = " + ChatColor.AQUA.text() + this.setting.getDefaultValue().name() + ChatColor.WHITE.text() + ".";
         this.addDescription(mainDescription);
 
         for (int i = 1; i < this.setting.getEnumDescription().length; i++) {

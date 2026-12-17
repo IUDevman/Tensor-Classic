@@ -3,6 +3,7 @@ package dev.tensor.misc.gui.imp.description.imp;
 import dev.tensor.misc.gui.imp.description.GUIDescription;
 import dev.tensor.misc.helpers.text.ChatColor;
 import dev.tensor.misc.imp.setting.Setting;
+import dev.tensor.misc.imp.setting.settings.BooleanSetting;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -23,7 +24,18 @@ public final class SimpleSettingDescription implements GUIDescription {
     public SimpleSettingDescription(Setting<?> setting, DescriptionModifier modifier) {
         this.setting = setting;
 
-        this.combinedDescription = ChatColor.YELLOW.text() + this.setting.getName() + ":" + ChatColor.WHITE.text() + " " + this.setting.getDescription() + modifier.getModifier();
+        String combinedDescription = ChatColor.YELLOW.text() + this.setting.getName() + ":" + ChatColor.WHITE.text() + " " + this.setting.getDescription() + modifier.getModifier();
+
+        if (this.setting instanceof BooleanSetting) {
+            BooleanSetting booleanSetting = (BooleanSetting) this.setting;
+
+            boolean defaultValue = booleanSetting.getDefaultValue();
+            String defaultValueString = ChatColor.LIGHT_GRAY.text() + " Default value = " + (defaultValue ? ChatColor.GREEN.text() : ChatColor.RED.text()) + defaultValue + ChatColor.LIGHT_GRAY.text() + ".";
+
+            combinedDescription += defaultValueString;
+        }
+
+        this.combinedDescription = combinedDescription;
 
         if (this.stringWidth(this.combinedDescription) > this.getMaxTextLength()) {
             this.descriptionOverflow = new ArrayList<>();
