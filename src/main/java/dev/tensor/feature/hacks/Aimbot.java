@@ -108,27 +108,6 @@ public final class Aimbot extends Render3DHack {
             return;
         }
 
-        boolean swapped = false;
-
-        ItemStack mainItemStack = this.getInventory().getCurrentItem();
-
-        if (mainItemStack == null || !(mainItemStack.getItem() instanceof ItemBow)) {
-            if (this.swap.getValue()) {
-                swapped = this.swapToBow();
-
-            } else {
-                return;
-            }
-        }
-
-        if (swapped) {
-            ItemStack checkItemStack = this.getInventory().getItemStack();
-
-            if (checkItemStack == null || !(checkItemStack.getItem() instanceof ItemBow)) {
-                return;
-            }
-        }
-
         double playerX = this.getPlayer().posX;
         double playerY = this.getPlayer().posY;
         double playerZ = this.getPlayer().posZ;
@@ -169,6 +148,27 @@ public final class Aimbot extends Render3DHack {
 
         if (entitiesToTarget.isEmpty()) {
             return;
+        }
+
+        boolean swapped = false;
+
+        ItemStack mainItemStack = this.getInventory().getCurrentItem();
+
+        if (mainItemStack == null || !(mainItemStack.getItem() instanceof ItemBow)) {
+            if (this.swap.getValue()) {
+                swapped = this.swapToBow();
+
+            } else {
+                return;
+            }
+        }
+
+        if (swapped) {
+            ItemStack checkItemStack = this.getInventory().getItemStack();
+
+            if (checkItemStack == null || !(checkItemStack.getItem() instanceof ItemBow)) {
+                return;
+            }
         }
 
         List<Map.Entry<EntityRayCastHelper, Double>> entryList = new ArrayList<>(entitiesToTarget.entrySet());
