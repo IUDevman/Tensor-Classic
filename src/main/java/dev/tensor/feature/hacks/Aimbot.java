@@ -60,7 +60,7 @@ public final class Aimbot extends Render3DHack {
     public final BooleanSetting checkFriendlyFire = new BooleanSetting("Check Friendly Fire", true, "FriendlyFire hack integration to make sure you are not targeting whitelisted entities, despite Aimbot settings.");
     public final DoubleSetting range = new DoubleSetting("Range", 16.0, 4.0, 64.0, 1, "Blocks", "How far should the hack search for targets.");
     public final IntegerSetting delay = new IntegerSetting("Tick Delay", 4, 0, 20, "Ticks", "The time between attacking batches of targets.");
-    public final BooleanSetting swap = new BooleanSetting("Swap To Bow", true, "Enable to swap to your bow before shooting .");
+    public final BooleanSetting swap = new BooleanSetting("Swap To Bow", true, "Enable to swap to your bow before shooting with AutoFire.");
     public final BooleanSetting swapBack = new BooleanSetting("Swap Back", false, "Allow the hack to swap your hand back to the previous slot if swapped.");
     public final EnumSetting sort = new EnumSetting("Sort By", Sort.Distance, new String[]{
             "This defines behavior of how targets are prioritized.",
@@ -191,7 +191,7 @@ public final class Aimbot extends Render3DHack {
             this.attackEntity(result.getKey());
         }
 
-        if (swapped && this.swapBack.getValue() && this.oldSlot != -1) {
+        if (swapped && this.autoFire.getValue() && this.swapBack.getValue() && this.oldSlot != -1) {
             this.getInventory().currentItem = this.oldSlot;
             this.oldSlot = -1;
         }
