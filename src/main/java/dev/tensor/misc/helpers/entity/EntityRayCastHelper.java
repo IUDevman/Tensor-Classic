@@ -59,16 +59,16 @@ public final class EntityRayCastHelper implements Globals {
     private RayCastType findRayCastType(Entity entity, double playerX, double playerY, double playerZ) {
         Vec3D player = Vec3D.createVector(playerX, playerY + this.getPlayer().getEyeHeight(), playerZ);
 
-        Vec3D targetCenter = Vec3D.createVector(entity.posX, entity.posY + (double) entity.height / 2.0D, entity.posZ);
-
-        if (this.getWorld().rayTraceBlocks(player, targetCenter) == null) {
-            return RayCastType.Center;
-        }
-
         Vec3D targetHead = Vec3D.createVector(entity.posX, entity.posY + (entity.height * 0.8D), entity.posZ);
 
         if (this.getWorld().rayTraceBlocks(player, targetHead) == null) {
             return RayCastType.Head;
+        }
+
+        Vec3D targetCenter = Vec3D.createVector(entity.posX, entity.posY + (double) entity.height / 2.0D, entity.posZ);
+
+        if (this.getWorld().rayTraceBlocks(player, targetCenter) == null) {
+            return RayCastType.Center;
         }
 
         Vec3D targetFeet = Vec3D.createVector(entity.posX, entity.posY + (entity.height * 0.2D), entity.posZ);
