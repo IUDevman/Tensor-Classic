@@ -105,7 +105,7 @@ public final class Aimbot extends Render3DHack {
             return;
         }
 
-        if (!this.hasBowAndArrows()) {
+        if (this.autoFire.getValue() && !this.hasBowAndArrows()) {
             return;
         }
 
@@ -153,22 +153,24 @@ public final class Aimbot extends Render3DHack {
 
         boolean swapped = false;
 
-        ItemStack mainItemStack = this.getInventory().getCurrentItem();
+        if (this.autoFire.getValue()) {
+            ItemStack mainItemStack = this.getInventory().getCurrentItem();
 
-        if (mainItemStack == null || !(mainItemStack.getItem() instanceof ItemBow)) {
-            if (this.swap.getValue()) {
-                swapped = this.swapToBow();
+            if (mainItemStack == null || !(mainItemStack.getItem() instanceof ItemBow)) {
+                if (this.swap.getValue()) {
+                    swapped = this.swapToBow();
 
-            } else {
-                return;
+                } else {
+                    return;
+                }
             }
-        }
 
-        if (swapped) {
-            ItemStack checkItemStack = this.getInventory().getItemStack();
+            if (swapped) {
+                ItemStack checkItemStack = this.getInventory().getItemStack();
 
-            if (checkItemStack == null || !(checkItemStack.getItem() instanceof ItemBow)) {
-                return;
+                if (checkItemStack == null || !(checkItemStack.getItem() instanceof ItemBow)) {
+                    return;
+                }
             }
         }
 
