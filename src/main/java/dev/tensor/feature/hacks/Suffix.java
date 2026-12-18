@@ -34,6 +34,10 @@ public final class Suffix extends Hack {
             return;
         }
 
+        if (event.isEncrypted) {
+            return;
+        }
+
         String message = event.ARGS;
 
         if (!message.startsWith("/") && !message.startsWith(this.getHackManager().getHack(Commands.class).prefix.getValue())) {

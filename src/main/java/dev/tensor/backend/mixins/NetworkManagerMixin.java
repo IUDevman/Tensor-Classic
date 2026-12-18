@@ -7,6 +7,7 @@ import dev.tensor.backend.events.constant.SocketInitEvent;
 import dev.tensor.backend.events.variable.ChunkChangeEvent;
 import dev.tensor.backend.events.variable.DamageOrAttackPlayerEvent;
 import dev.tensor.backend.events.variable.GeneralPacketEvent;
+import dev.tensor.backend.events.variable.PacketChatReceivedEvent;
 import dev.tensor.feature.hacks.SlimeChunks;
 import dev.tensor.misc.helpers.TensorLogger;
 import dev.tensor.misc.imp.Globals;
@@ -95,6 +96,28 @@ public final class NetworkManagerMixin implements Globals {
             }
 
             EventCache.getCachedEvent(ChunkChangeEvent.class).withVariables(ChunkChangeEvent.Type.SINGLE, packet).call(true);
+            return;
+        }
+
+        if (packetToRead instanceof Packet3Chat) {
+            Packet3Chat packet = (Packet3Chat) packetToRead;
+
+            if (!this.shouldCallEvent(PacketChatReceivedEvent.class)) {
+                return;
+            }
+
+            EventCache.getCachedEvent(PacketChatReceivedEvent.class).withVariables(packet.message).call(true, event -> {
+
+                if (event.isCancelled()) {
+                    cir.setReturnValue(false);
+                    cir.cancel();
+                }
+
+                if (!event.message.equals(packet.message)) {
+                    packet.message = event.message;
+                }
+            });
+
             return;
         }
 
