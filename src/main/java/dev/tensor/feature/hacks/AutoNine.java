@@ -132,6 +132,18 @@ public final class AutoNine extends Hack {
 
     @SuppressWarnings("unused")
     private final EventAction<AttackEntityEvent> attackEntityEventAction = this.addHackEventAction(new EventAction<>(AttackEntityEvent.class, event -> {
+        if (event.entityHit instanceof EntityPainting) {
+            ItemStack currentItem = this.getInventory().getCurrentItem();
+
+            if (currentItem == null) {
+                return;
+            }
+
+            if (!(currentItem.getItem() instanceof ItemTool)) {
+                return;
+            }
+        }
+
         this.swapTo9(true);
 
         if (!this.swap.getValue()) {
