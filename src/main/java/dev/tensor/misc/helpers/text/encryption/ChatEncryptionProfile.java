@@ -88,11 +88,11 @@ public final class ChatEncryptionProfile implements Globals {
 
         final String[] result = {builder.toString()};
 
-        if (result[0].length() > 97) {
-            result[0] = result[0].substring(0, 96);
+        if (result[0].length() > 94) {
+            result[0] = result[0].substring(0, 93);
         }
 
-        if (!this.additionalEncryptionStrategies.isEmpty()) {
+        if (!this.additionalEncryptionStrategies.isEmpty() && result[0].length() > 2) {
 
             Map<Integer, AdditionalEncryptionStrategy> sortedMap = new TreeMap<>(this.additionalEncryptionStrategies);
 
@@ -103,7 +103,7 @@ public final class ChatEncryptionProfile implements Globals {
             }
         }
 
-        return "¿tc" + result[0];
+        return "¿tc" + result[0] + "¿tc";
     }
 
     public String decryptMessage(String toDecrypt) {
@@ -111,7 +111,9 @@ public final class ChatEncryptionProfile implements Globals {
 
         final String[] result = {toDecrypt.substring(3)};
 
-        if (!this.additionalEncryptionStrategies.isEmpty()) {
+        result[0] = result[0].substring(0, result[0].length() - 3);
+
+        if (!this.additionalEncryptionStrategies.isEmpty() && result[0].length() > 2) {
 
             Map<Integer, AdditionalEncryptionStrategy> sortedMap = new TreeMap<>(Collections.reverseOrder());
             sortedMap.putAll(this.additionalEncryptionStrategies);

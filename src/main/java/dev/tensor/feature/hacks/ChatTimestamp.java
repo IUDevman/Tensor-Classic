@@ -151,6 +151,56 @@ public final class ChatTimestamp extends Hack {
         event.cancel();
     }));
 
+    public void handleCustomMessages(String message) {
+        String leftSeparator = this.getSeparator(true);
+
+        String dateFormat = this.getDateFormat();
+        SimpleDateFormat format = new SimpleDateFormat(dateFormat);
+
+        String rightSeparator = this.getSeparator(false);
+
+        String remaining = message;
+        String activeColor = "";
+
+        while (!remaining.isEmpty()) {
+            String timeStamp = format.format(new Date());
+
+            String prefix = ((ChatColor) this.separatorColor.getValue()).text()
+                    + leftSeparator + ((ChatColor) this.dateColor.getValue()).text()
+                    + timeStamp + ((ChatColor) this.separatorColor.getValue()).text()
+                    + rightSeparator + (this.space.getValue() ? " " : "") + ChatColor.DEFAULT.text();
+
+            String lineWithPrefix = prefix + activeColor + remaining;
+
+            if (this.getFontRenderer().getStringWidth(lineWithPrefix) <= 320) {
+                this.sendMessageWithLinesColor(lineWithPrefix);
+                break;
+            }
+
+            int cutIndex = prefix.length() + activeColor.length() + 1;
+
+            while (cutIndex < lineWithPrefix.length() && this.getFontRenderer().getStringWidth(lineWithPrefix.substring(0, cutIndex + 1)) <= 320) {
+                cutIndex++;
+            }
+
+            String cutLine = lineWithPrefix.substring(0, cutIndex);
+            this.sendMessageWithLinesColor(cutLine);
+
+            if (remaining.startsWith(">") && activeColor.isEmpty()) {
+                activeColor = ">";
+
+            } else {
+                int lastColorIdx = cutLine.lastIndexOf('§');
+
+                if (lastColorIdx != -1 && lastColorIdx + 1 < cutLine.length()) {
+                    activeColor = "§" + cutLine.charAt(lastColorIdx + 1);
+                }
+            }
+
+            remaining = lineWithPrefix.substring(cutIndex);
+        }
+    }
+
     private String getDateFormat() {
         switch ((Format) this.format.getValue()) {
             case Hour24$Min:

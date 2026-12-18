@@ -1,14 +1,17 @@
 package dev.tensor.feature.hacks;
 
 import dev.tensor.backend.events.variable.ChatSentEvent;
+import dev.tensor.backend.events.variable.PacketChatReceivedEvent;
 import dev.tensor.misc.event.EventAction;
 import dev.tensor.misc.event.imp.EventPriority;
 import dev.tensor.misc.helpers.TensorLogger;
+import dev.tensor.misc.helpers.text.ChatColor;
 import dev.tensor.misc.helpers.text.encryption.ChatEncryptionProfile;
 import dev.tensor.misc.helpers.text.encryption.DefaultEncryptionTables;
 import dev.tensor.misc.helpers.text.encryption.PairedEncryptionMaps;
 import dev.tensor.misc.imp.hack.Category;
 import dev.tensor.misc.imp.hack.Hack;
+import dev.tensor.misc.imp.setting.settings.BooleanSetting;
 import dev.tensor.misc.imp.setting.settings.EnumSetting;
 import dev.tensor.misc.imp.setting.settings.GeneralButtonSetting;
 import dev.tensor.misc.imp.setting.settings.StringSetting;
@@ -17,6 +20,7 @@ import java.awt.*;
 import java.awt.datatransfer.Clipboard;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.StringSelection;
+import java.util.ArrayList;
 import java.util.HashMap;
 
 /**
@@ -189,6 +193,13 @@ public final class EncryptedChat extends Hack {
             }
         }
     };
+    public final BooleanSetting sendEncrypted = new BooleanSetting("Encrypt Messages", true, "Disable to not send encrypted messages, but you can still read them.");
+    public final EnumSetting incomingColorOther = new EnumSetting("Received Color", ChatColor.AQUA, new String[]{
+            "This sets the text color for decrypted messages that were sent by other players."
+    });
+    public final EnumSetting incomingColorSelf = new EnumSetting("Self Color", ChatColor.GOLD, new String[]{
+            "This sets the text color for decrypted messages that were sent by you."
+    });
     public final StringSetting HIDDEN_MAP_STORAGE = new StringSetting("Hidden Map Storage", PairedEncryptionMaps.fromMaps(DefaultEncryptionTables.GET_DEFAULT_R_TO_E_MAP(), DefaultEncryptionTables.GET_DEFAULT_E_TO_R_MAP()).toClipboardString(), "") {
 
         @Override
@@ -216,8 +227,55 @@ public final class EncryptedChat extends Hack {
     private PairedEncryptionMaps maps = null;
     private ChatEncryptionProfile profile = null;
 
+    private final ArrayList<String> toTranslate = new ArrayList<>();
+    private boolean isCollecting = false;
+
+    @Override
+    public void onDisable(boolean isNull) {
+        this.toTranslate.clear();
+        this.isCollecting = false;
+    }
+
+    @Override
+    public void onClientTick() {
+        if (!this.toTranslate.isEmpty() && !this.isCollecting) {
+            StringBuilder builder = new StringBuilder();
+            this.toTranslate.forEach(builder::append);
+
+            if (this.profile == null) {
+                this.updateEncryptionProfile();
+            }
+
+            String full = builder.toString();
+
+            int firstSpace = full.indexOf(' ');
+
+            if (firstSpace != -1) {
+                String sender = full.substring(0, firstSpace);
+                String toTranslate = full.substring(firstSpace + 1);
+
+                String result = sender + " " + this.getColor(sender) + this.profile.decryptMessage(toTranslate);
+
+                ChatTimestamp chatTimestamp = this.getHackManager().getHack(ChatTimestamp.class);
+
+                if (chatTimestamp != null && chatTimestamp.isEnabled()) {
+                    chatTimestamp.handleCustomMessages(result);
+
+                } else {
+                    this.sendMessageWithLinesColor(result);
+                }
+            }
+
+            this.toTranslate.clear();
+        }
+    }
+
     @SuppressWarnings("unused")
     private final EventAction<ChatSentEvent> chatSentEventAction = this.addHackEventAction(new EventAction<>(ChatSentEvent.class, EventPriority.Highest, event -> {
+        if (!this.sendEncrypted.getValue()) {
+            return;
+        }
+
         if (event.isCancelled()) {
             return;
         }
@@ -238,6 +296,87 @@ public final class EncryptedChat extends Hack {
 
         event.ARGS = this.profile.encryptMessage(event.ARGS);
         event.isEncrypted = true;
+    }));
+
+    @SuppressWarnings("unused")
+    private final EventAction<PacketChatReceivedEvent> packetChatReceivedEventAction = this.addHackEventAction(new EventAction<>(PacketChatReceivedEvent.class, EventPriority.Highest, event -> {
+        if (event.message == null || event.message.isEmpty() || event.message.equalsIgnoreCase(" ") || event.message.startsWith("/")) {
+            return;
+        }
+
+        String clean = event.message.replaceAll("§.", "");
+
+        if (!this.isCollecting) {
+            int firstSpace = clean.indexOf(' ');
+
+            if (firstSpace == -1 || firstSpace + 1 >= clean.length()) {
+                return;
+            }
+
+            String body = clean.substring(firstSpace + 1);
+
+            if (!body.startsWith("¿tc")) {
+                return;
+            }
+
+            int rawSpace = event.message.indexOf(' ');
+
+            String rawSender = event.message.substring(0, rawSpace);
+            String cleanBody = event.message.substring(rawSpace + 1).replaceAll("§.", "");
+
+            if (cleanBody.endsWith("¿tc") && cleanBody.length() >= 6) {
+                if (this.profile == null) {
+                    this.updateEncryptionProfile();
+                }
+
+                ChatTimestamp chatTimestamp = this.getHackManager().getHack(ChatTimestamp.class);
+
+                if (chatTimestamp != null && chatTimestamp.isEnabled()) {
+                    chatTimestamp.handleCustomMessages(rawSender + " " + this.getColor(rawSender) + this.profile.decryptMessage(cleanBody));
+                    event.cancel();
+
+                } else {
+                    event.message = rawSender + " " + this.getColor(rawSender) + this.profile.decryptMessage(cleanBody);
+                }
+
+                return;
+            }
+
+            this.toTranslate.clear();
+            this.isCollecting = true;
+
+            this.toTranslate.add(rawSender + " " + cleanBody);
+
+            event.cancel();
+
+        } else {
+            int firstSpace = clean.indexOf(' ');
+
+            if (firstSpace > 0 && firstSpace + 1 < clean.length()) {
+                String sender = clean.substring(0, firstSpace);
+                String body = clean.substring(firstSpace + 1);
+
+                if (sender.startsWith("<") && sender.endsWith(">") && body.startsWith("¿tc")) {
+                    this.toTranslate.clear();
+                    this.isCollecting = false;
+                    return;
+                }
+            }
+
+            this.toTranslate.add(clean);
+
+            event.cancel();
+
+            StringBuilder combined = new StringBuilder();
+
+            this.toTranslate.forEach(combined::append);
+
+            String full = combined.toString();
+
+            if (full.endsWith("¿tc")) {
+                this.isCollecting = false;
+            }
+        }
     }));
 
     public void updateMap(String mapString) {
@@ -295,6 +434,14 @@ public final class EncryptedChat extends Hack {
         }
 
         this.profile.updateStrategyMap(newStrategiesMap);
+    }
+
+    private String getColor(String sender) {
+        if (sender.startsWith("<" + this.getPlayer().username + ">")) {
+            return ((ChatColor) this.incomingColorSelf.getValue()).text();
+        }
+
+        return ((ChatColor) this.incomingColorOther.getValue()).text();
     }
 
     private enum Strategies {
