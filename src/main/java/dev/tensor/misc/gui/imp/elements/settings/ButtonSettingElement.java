@@ -23,6 +23,9 @@ public final class ButtonSettingElement extends SettingElement {
 
     public final ButtonSetting button;
 
+    private long triggerTime;
+    private long timeToRunMS;
+
     public ButtonSettingElement(HackElement hackElement, Setting<?> setting, IntegerSetting x, IntegerSetting y, IntegerSetting scrollY, int posX, int posY) {
         super(hackElement, x, y, scrollY, posX, posY);
         this.setting = setting;
@@ -85,6 +88,22 @@ public final class ButtonSettingElement extends SettingElement {
 
     @Override
     public void render(TensorGUI tensorGUI, Color fillColor, Color selectedFillColor, Color outLineColor) {
+        int color = fillColor.getRGB();
+
+        if (this.triggerTime != 0) {
+            long diff = System.currentTimeMillis() - this.triggerTime;
+
+            this.timeToRunMS -= diff;
+
+            if (this.timeToRunMS > 0) {
+                this.triggerTime = System.currentTimeMillis();
+                color = selectedFillColor.getRGB();
+
+            } else {
+                this.triggerTime = 0;
+            }
+        }
+
         int minX = this.getPosX();
         int minY = this.getPosY();
         int maxX = this.getPosX() + this.getWidth();
@@ -92,7 +111,7 @@ public final class ButtonSettingElement extends SettingElement {
         int midX = this.getPosX() + (this.getWidth() / 2);
 
         this.startFlatGL(false);
-        this.prepRectangle(fillColor.getRGB());
+        this.prepRectangle(color);
 
         this.genRectangleVertices(minX + 1, minY, maxX - 1, maxY);
 
@@ -122,9 +141,13 @@ public final class ButtonSettingElement extends SettingElement {
 
     @Override
     public void onClick(double mouseX, double mouseY) {
-
         if (this.button != null) {
             this.button.setActive(true);
+
+            if (this.button instanceof ActionSettingButton) {
+                this.triggerTime = System.currentTimeMillis();
+                this.timeToRunMS = 200;
+            }
         }
 
         this.getHackElement().settingElements.forEach(settingElement -> {
