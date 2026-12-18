@@ -86,7 +86,12 @@ public final class Setting implements Command {
         if (secondEntry.equalsIgnoreCase("list")) {
             ArrayList<String> settings = new ArrayList<>();
 
-            hack.getSettings().forEach(setting -> settings.add(setting.getName() + " (" + ChatColor.AQUA.text() + setting.getValue().getClass().getSimpleName() + ChatColor.DEFAULT.text() + " value = " + setting.getValueString(true) + ChatColor.DEFAULT.text() + ")"));
+            hack.getSettings().forEach(setting -> {
+
+                if (!setting.isHiddenInGUIAndCommands()) {
+                    settings.add(setting.getName() + " (" + ChatColor.AQUA.text() + setting.getValue().getClass().getSimpleName() + ChatColor.DEFAULT.text() + " value = " + setting.getValueString(true) + ChatColor.DEFAULT.text() + ")");
+                }
+            });
 
             this.sendClientMessageWithHeader(ChatColor.DEFAULT.text() + this.getName() + ": Hack '" + ChatColor.AQUA.text() + hack.NAME + ChatColor.DEFAULT.text() + "' settings list: " + settings);
             return;
@@ -94,7 +99,7 @@ public final class Setting implements Command {
 
         dev.tensor.misc.imp.setting.Setting<?> setting = hack.getSettings().stream().filter(setting1 -> setting1.getName().equalsIgnoreCase(secondEntry.replace("_", " "))).findFirst().orElse(null);
 
-        if (setting == null) {
+        if (setting == null || setting.isHiddenInGUIAndCommands()) {
             this.sendClientMessageWithHeader(ChatColor.RED.text() + this.getName() + ": Failed to find setting '" + ChatColor.AQUA.text() + secondEntry + ChatColor.RED.text() + "' for hack'" + ChatColor.AQUA.text() + hack.NAME + ChatColor.RED.text() + "' (setting not found for name)!");
             return;
         }

@@ -70,4 +70,8 @@ public interface Setting<T> extends Globals {
             return "Error";
         }
     }
+
+    default boolean isHiddenInGUIAndCommands() {
+        return false;
+    }
 }

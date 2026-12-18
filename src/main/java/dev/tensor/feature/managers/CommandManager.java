@@ -92,7 +92,11 @@ public final class CommandManager implements Manager {
     }
 
     @SuppressWarnings("unused")
-    private final EventAction<ChatSentEvent> chatSentEventAction = this.addEventAction(this, new EventAction<>(ChatSentEvent.class, EventPriority.Highest, event -> {
+    private final EventAction<ChatSentEvent> chatSentEventAction = this.addEventAction(this, new EventAction<>(ChatSentEvent.class, EventPriority.High, event -> {
+        if (event.isEncrypted) {
+            return;
+        }
+
         boolean runCommand = this.processCommand(event.ARGS);
 
         if (runCommand) {

@@ -61,6 +61,10 @@ public final class HackElement implements Element {
 
         this.hack.getSettings().forEach(setting -> {
 
+            if (setting.isHiddenInGUIAndCommands()) {
+                return;
+            }
+
             if (setting instanceof BooleanSetting) {
 
                 BooleanSettingElement element = new BooleanSettingElement(this, (BooleanSetting) setting, this.x, this.y, this.sScrollY, this.posX + this.getWidth() + 2, settingY.get());

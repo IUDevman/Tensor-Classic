@@ -88,6 +88,7 @@ public final class HackManager implements Manager {
         this.addHack(new CustomSky());
         this.addHack(new DeathCoords());
         this.addHack(new DiscordRPC());
+        this.addHack(new EncryptedChat());
         this.addHack(new EntityESP());
         this.addHack(new EpsteinESP());
         this.addHack(new FakePlayer());

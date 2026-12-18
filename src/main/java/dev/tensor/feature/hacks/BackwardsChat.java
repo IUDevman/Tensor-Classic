@@ -15,8 +15,12 @@ import dev.tensor.misc.imp.hack.Hack;
 public final class BackwardsChat extends Hack {
 
     @SuppressWarnings("unused")
-    private final EventAction<ChatSentEvent> chatSentEventAction = this.addHackEventAction(new EventAction<>(ChatSentEvent.class, EventPriority.High, event -> {
+    private final EventAction<ChatSentEvent> chatSentEventAction = this.addHackEventAction(new EventAction<>(ChatSentEvent.class, EventPriority.Medium, event -> {
         if (event.isCancelled()) {
+            return;
+        }
+
+        if (event.isEncrypted) {
             return;
         }
 
