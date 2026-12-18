@@ -69,20 +69,6 @@ public final class PairedEncryptionMaps {
         return this.encryptedToRawMap;
     }
 
-    public String toClipboardString() {
-        StringBuilder stringBuilder = new StringBuilder();
-
-        HashMap<Character, String> EXPORT_MAP = DefaultEncryptionTables.GET_EXPORT_CONVERSION_MAP();
-
-        this.rawToEncryptedMap.forEach((c1, c2) -> stringBuilder.append(EXPORT_MAP.get(c1)).append("_").append(EXPORT_MAP.get(c2)).append("_"));
-
-        String result = stringBuilder.toString();
-
-        result = result.substring(0, result.length() - 1);
-
-        return result;
-    }
-
     private void setUpAllowedChars() {
         String fullList = ChatAllowedCharacters.allowedCharacters;
 
@@ -113,8 +99,22 @@ public final class PairedEncryptionMaps {
         }
     }
 
+    public String toClipboardString() {
+        StringBuilder stringBuilder = new StringBuilder();
+
+        HashMap<Character, String> EXPORT_MAP = DefaultEncryptionTables.GET_EXPORT_CONVERSION_MAP();
+
+        this.rawToEncryptedMap.forEach((c1, c2) -> stringBuilder.append(EXPORT_MAP.get(c1)).append("-").append(EXPORT_MAP.get(c2)).append("-"));
+
+        String result = stringBuilder.toString();
+
+        result = result.substring(0, result.length() - 1);
+
+        return result;
+    }
+
     private void convertStringToMaps(String mapString) {
-        String[] split = mapString.split("_");
+        String[] split = mapString.split("-");
 
         HashMap<String, Character> IMPORT_MAP = DefaultEncryptionTables.GET_IMPORT_CONVERSION_MAP();
 
