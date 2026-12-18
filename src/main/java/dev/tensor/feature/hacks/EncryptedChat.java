@@ -93,7 +93,11 @@ public final class EncryptedChat extends Hack {
             Clipboard clipboard = Toolkit.getDefaultToolkit().getSystemClipboard();
             EncryptedChat encryptedChat = this.getHackManager().getHack(EncryptedChat.class);
 
-            if (encryptedChat != null && clipboard != null) {
+            if (encryptedChat != null && encryptedChat.HIDDEN_MAP_STORAGE != null && clipboard != null) {
+                if (encryptedChat.maps == null) {
+                    encryptedChat.updateMap(encryptedChat.HIDDEN_MAP_STORAGE.getValue());
+                }
+
                 clipboard.setContents(new StringSelection(encryptedChat.maps.toClipboardString()), null);
             }
         }

@@ -72,7 +72,9 @@ public final class PairedEncryptionMaps {
     public String toClipboardString() {
         StringBuilder stringBuilder = new StringBuilder();
 
-        this.rawToEncryptedMap.forEach((c1, c2) -> stringBuilder.append(c1).append("§").append(c2).append("§"));
+        HashMap<Character, String> EXPORT_MAP = DefaultEncryptionTables.GET_EXPORT_CONVERSION_MAP();
+
+        this.rawToEncryptedMap.forEach((c1, c2) -> stringBuilder.append(EXPORT_MAP.get(c1)).append("_").append(EXPORT_MAP.get(c2)).append("_"));
 
         String result = stringBuilder.toString();
 
@@ -112,24 +114,27 @@ public final class PairedEncryptionMaps {
     }
 
     private void convertStringToMaps(String mapString) {
-        ArrayList<Character> chars = new ArrayList<>();
+        String[] split = mapString.split("_");
 
-        for (int i = 0; i < mapString.length(); i++) {
-            char value = mapString.charAt(i);
+        HashMap<String, Character> IMPORT_MAP = DefaultEncryptionTables.GET_IMPORT_CONVERSION_MAP();
 
-            if (value == '§') {
+        for (int i = 0; i < split.length; i += 2) {
+            if (split[i] == null || split[i].isEmpty() || split[i].equalsIgnoreCase(" ")) {
                 continue;
             }
 
-            chars.add(value);
-        }
+            String foundRaw = split[i];
+            char convertedRaw = IMPORT_MAP.get(foundRaw);
 
-        for (int i = 0; i < chars.size(); i += 2) {
-            char raw1 = chars.get(i);
-            char encrypted1 = chars.get(i + 1);
+            if (i + 1 >= split.length || split[i + 1] == null || split[i + 1].isEmpty() || split[i + 1].equalsIgnoreCase(" ")) {
+                continue;
+            }
 
-            this.rawToEncryptedMap.put(raw1, encrypted1);
-            this.encryptedToRawMap.put(encrypted1, raw1);
+            String foundEncrypted = split[i + 1];
+            char convertedEncrypted = IMPORT_MAP.get(foundEncrypted);
+
+            this.rawToEncryptedMap.put(convertedRaw, convertedEncrypted);
+            this.encryptedToRawMap.put(convertedEncrypted, convertedRaw);
         }
     }
 }
