@@ -31,7 +31,7 @@ import java.util.HashMap;
 @Hack.Info(name = "EncryptedChat", category = Category.Misc, description = "Encrypts sent chat messages and decrypts ones received from your friends.")
 public final class EncryptedChat extends Hack {
 
-    public final GeneralButtonSetting useDefault = new GeneralButtonSetting("Use Default Encryption Map", GeneralButtonSetting.ButtonType.CLICK_ACTION, "Click to use the default client encryption map.") {
+    public final GeneralButtonSetting useDefault = new GeneralButtonSetting("Use Default Encryption Map", GeneralButtonSetting.ButtonType.CLICK_ACTION, "Sets the current client encryption map to the default one.") {
 
         @Override
         public void onChange() {
@@ -51,7 +51,7 @@ public final class EncryptedChat extends Hack {
             }
         }
     };
-    public final GeneralButtonSetting createNew = new GeneralButtonSetting("Create New Encryption Map", GeneralButtonSetting.ButtonType.CLICK_ACTION, "Click to create a new encryption map.") {
+    public final GeneralButtonSetting createNew = new GeneralButtonSetting("Create New Encryption Map", GeneralButtonSetting.ButtonType.CLICK_ACTION, "Creates and sets a new encryption map.") {
 
         @Override
         public void onChange() {
@@ -64,7 +64,7 @@ public final class EncryptedChat extends Hack {
             }
         }
     };
-    public final GeneralButtonSetting useClipboard = new GeneralButtonSetting("Use E.M. From Clipboard", GeneralButtonSetting.ButtonType.CLICK_ACTION, "Click to use the encryption map copied in your clipboard.") {
+    public final GeneralButtonSetting useClipboard = new GeneralButtonSetting("Use E.M. From Clipboard", GeneralButtonSetting.ButtonType.CLICK_ACTION, "Sets the current encryption map from the clipboard (copied).") {
 
         @Override
         public void onChange() {
@@ -85,7 +85,7 @@ public final class EncryptedChat extends Hack {
             }
         }
     };
-    public final GeneralButtonSetting saveToClipboard = new GeneralButtonSetting("Save E.M. To Clipboard", GeneralButtonSetting.ButtonType.CLICK_ACTION, "Click to save the encryption map to your clipboard.") {
+    public final GeneralButtonSetting saveToClipboard = new GeneralButtonSetting("Save E.M. To Clipboard", GeneralButtonSetting.ButtonType.CLICK_ACTION, "Copies the set encryption map to the clipboard.") {
 
         @Override
         public void onChange() {
