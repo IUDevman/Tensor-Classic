@@ -139,7 +139,9 @@ public final class ChatEncryptionProfile implements Globals {
         Inverse,
         Inverse_Numbers,
         Flip_Caps,
-        Flip_Halves;
+        Flip_Halves,
+        One_Two_Inversion,
+        Start_End_Inversion;
 
         @SuppressWarnings("unchecked")
         public String encryptDecrypt(String input, boolean decrypt, Object... additional) {
@@ -208,6 +210,59 @@ public final class ChatEncryptionProfile implements Globals {
                         }
                     }
 
+                case One_Two_Inversion:
+
+                    StringBuilder builder = new StringBuilder();
+
+                    for (int i = 0; i < input.length(); i += 2) {
+
+                        if (i + 1 < input.length()) {
+                            char first = input.charAt(i);
+                            char second = input.charAt(i + 1);
+
+                            builder.append(second).append(first);
+                            continue;
+                        }
+
+                        builder.append(input.charAt(i));
+                    }
+
+                    return builder.toString();
+
+
+                case Start_End_Inversion:
+
+                    if (input.length() <= 2) {
+                        return input;
+                    }
+
+                    HashMap<Integer, Character> mapped = new HashMap<>();
+
+                    for (int i = 0; i < input.length(); i++) {
+
+                        if (input.length() - 1 - i < 0) {
+                            continue;
+                        }
+
+                        if (i == input.length() - 1 - i) {
+                            mapped.put(i, input.charAt(i));
+                            continue;
+                        }
+
+                        char start = input.charAt(i);
+                        char end = input.charAt(input.length() - 1 - i);
+
+                        mapped.put(i, end);
+                        mapped.put(input.length() - 1 - i, start);
+                    }
+
+                    StringBuilder builder1 = new StringBuilder();
+
+                    for (int i = 0; i < mapped.size(); i++) {
+                        builder1.append(mapped.get(i));
+                    }
+
+                    return builder1.toString();
             }
 
             return input;

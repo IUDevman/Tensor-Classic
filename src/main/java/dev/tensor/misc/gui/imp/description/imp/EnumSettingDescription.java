@@ -26,7 +26,7 @@ public final class EnumSettingDescription implements GUIDescription {
             return;
         }
 
-        String mainDescription = ChatColor.YELLOW.text() + this.setting.getName() + ":" + ChatColor.WHITE.text() + " " + this.setting.getEnumDescription()[0] + " Default value = " + ChatColor.AQUA.text() + this.setting.getDefaultValue().name() + ChatColor.WHITE.text() + ".";
+        String mainDescription = ChatColor.YELLOW.text() + this.setting.getName() + ":" + ChatColor.WHITE.text() + " " + this.setting.getEnumDescription()[0] + " Default value = " + ChatColor.AQUA.text() + this.getDefaultName() + ChatColor.WHITE.text() + ".";
         this.addDescription(mainDescription);
 
         for (int i = 1; i < this.setting.getEnumDescription().length; i++) {
@@ -88,6 +88,18 @@ public final class EnumSettingDescription implements GUIDescription {
         }
 
         this.descriptionArray.addAll(orderedStrings);
+    }
+
+    private String getDefaultName() {
+        String nameRaw = this.setting.getDefaultValue().name();
+
+        nameRaw = nameRaw.replace("_", " ");
+
+        if (!nameRaw.equalsIgnoreCase("$now")) {
+            nameRaw = nameRaw.replace("$", ":");
+        }
+
+        return nameRaw;
     }
 
     @Override
