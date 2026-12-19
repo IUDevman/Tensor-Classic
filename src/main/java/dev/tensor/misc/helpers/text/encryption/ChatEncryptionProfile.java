@@ -241,7 +241,7 @@ public final class ChatEncryptionProfile implements Globals {
                     for (int i = 0; i < input.length(); i++) {
 
                         if (input.length() - 1 - i < 0) {
-                            continue;
+                            break;
                         }
 
                         if (i == input.length() - 1 - i) {
