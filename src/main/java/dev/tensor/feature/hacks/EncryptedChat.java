@@ -109,7 +109,8 @@ public final class EncryptedChat extends Hack {
             "Split Message® Rearranges the encrypted message.",
             "Inverse Numbers® Flips the order of numbers (0 -> 9).",
             "Flip Caps® Flips letter capitalization (a -> A).",
-            "One Two Iter® Flips every two chars."
+            "One Two Iter® Flips every two chars.",
+            "One Three Iter® Flips every char with the char two chars away."
     }) {
         @Override
         public void setValue(Enum<?> value) {
@@ -129,7 +130,8 @@ public final class EncryptedChat extends Hack {
             "Split Message® Rearranges the encrypted message.",
             "Inverse Numbers® Flips the order of numbers (0 -> 9).",
             "Flip Caps® Flips letter capitalization (a -> A).",
-            "One Two Iter® Flips every two chars."
+            "One Two Iter® Flips every two chars.",
+            "One Three Iter® Flips every char with the char two chars away."
     }) {
         @Override
         public void setValue(Enum<?> value) {
@@ -149,7 +151,8 @@ public final class EncryptedChat extends Hack {
             "Split Message® Rearranges the encrypted message.",
             "Inverse Numbers® Flips the order of numbers (0 -> 9).",
             "Flip Caps® Flips letter capitalization (a -> A).",
-            "One Two Iter® Flips every two chars."
+            "One Two Iter® Flips every two chars.",
+            "One Three Iter® Flips every char with the char two chars away."
     }) {
         @Override
         public void setValue(Enum<?> value) {
@@ -169,7 +172,8 @@ public final class EncryptedChat extends Hack {
             "Split Message® Rearranges the encrypted message.",
             "Inverse Numbers® Flips the order of numbers (0 -> 9).",
             "Flip Caps® Flips letter capitalization (a -> A).",
-            "One Two Iter® Flips every two chars."
+            "One Two Iter® Flips every two chars.",
+            "One Three Iter® Flips every char with the char two chars away."
     }) {
         @Override
         public void setValue(Enum<?> value) {
@@ -189,7 +193,8 @@ public final class EncryptedChat extends Hack {
             "Split Message® Rearranges the encrypted message.",
             "Inverse Numbers® Flips the order of numbers (0 -> 9).",
             "Flip Caps® Flips letter capitalization (a -> A).",
-            "One Two Iter® Flips every two chars."
+            "One Two Iter® Flips every two chars.",
+            "One Three Iter® Flips every char with the char two chars away."
     }) {
         @Override
         public void setValue(Enum<?> value) {
@@ -459,7 +464,8 @@ public final class EncryptedChat extends Hack {
         Split_Message,
         Inverse_Numbers,
         Flip_Caps,
-        One_Two_Iter;
+        One_Two_Iter,
+        One_Three_Iter;
 
         public ChatEncryptionProfile.AdditionalEncryptionStrategy getStrategy() {
             switch (this) {
@@ -475,6 +481,8 @@ public final class EncryptedChat extends Hack {
                     return ChatEncryptionProfile.AdditionalEncryptionStrategy.Inverse_Numbers;
                 case One_Two_Iter:
                     return ChatEncryptionProfile.AdditionalEncryptionStrategy.One_Two_Inversion;
+                case One_Three_Iter:
+                    return ChatEncryptionProfile.AdditionalEncryptionStrategy.One_Three_Inversion;
             }
 
             return null;

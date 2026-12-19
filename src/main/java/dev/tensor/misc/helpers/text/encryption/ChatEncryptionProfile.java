@@ -140,7 +140,8 @@ public final class ChatEncryptionProfile implements Globals {
         Inverse_Numbers,
         Flip_Caps,
         Flip_Halves,
-        One_Two_Inversion;
+        One_Two_Inversion,
+        One_Three_Inversion;
 
         @SuppressWarnings("unchecked")
         public String encryptDecrypt(String input, boolean decrypt, Object... additional) {
@@ -226,6 +227,44 @@ public final class ChatEncryptionProfile implements Globals {
                     }
 
                     return builder.toString();
+
+                case One_Three_Inversion:
+                    StringBuilder builder1 = new StringBuilder();
+
+                    for (int i = 0; i < input.length(); i += 6) {
+
+                        int remaining = input.length() - i;
+                        int take = Math.min(6, remaining);
+
+                        if (take == 6) {
+                            char[] group = new char[6];
+
+                            for (int k = 0; k < 6; k++) {
+                                group[k] = input.charAt(i + k);
+                            }
+
+                            char tmp;
+
+                            tmp = group[0];
+                            group[0] = group[2];
+                            group[2] = tmp;
+
+                            tmp = group[1];
+                            group[1] = group[4];
+                            group[4] = tmp;
+
+                            tmp = group[3];
+                            group[3] = group[5];
+                            group[5] = tmp;
+
+                            builder1.append(group);
+
+                        } else {
+                            builder1.append(input, i, i + take);
+                        }
+                    }
+
+                    return builder1.toString();
             }
 
             return input;
