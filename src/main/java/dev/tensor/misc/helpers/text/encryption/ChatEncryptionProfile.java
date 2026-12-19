@@ -210,7 +210,6 @@ public final class ChatEncryptionProfile implements Globals {
                     }
 
                 case One_Two_Inversion:
-
                     StringBuilder builder = new StringBuilder();
 
                     for (int i = 0; i < input.length(); i += 2) {
