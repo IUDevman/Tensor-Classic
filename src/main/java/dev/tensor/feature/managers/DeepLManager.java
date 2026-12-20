@@ -308,7 +308,7 @@ public final class DeepLManager implements Manager {
         Finnish("fi", false),
         French("fr", false),
         German("de", false),
-        Greek("el", true), /* Sorry Cyber */
+        Greek("el", true),
         Indonesian("id", false),
         Italian("it", false),
         Polish("pl", false),
