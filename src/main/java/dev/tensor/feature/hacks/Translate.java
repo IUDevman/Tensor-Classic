@@ -1,14 +1,23 @@
 package dev.tensor.feature.hacks;
 
+import com.github.pemistahl.lingua.api.Language;
+import com.github.pemistahl.lingua.api.LanguageDetector;
+import com.github.pemistahl.lingua.api.LanguageDetectorBuilder;
 import dev.tensor.backend.events.variable.ChatSentEvent;
+import dev.tensor.backend.events.variable.PacketChatReceivedEvent;
 import dev.tensor.feature.managers.DeepLManager;
 import dev.tensor.misc.event.EventAction;
 import dev.tensor.misc.event.imp.EventPriority;
 import dev.tensor.misc.gui.TensorGUI;
+import dev.tensor.misc.helpers.text.ChatColor;
+import dev.tensor.misc.helpers.text.ColoredText;
 import dev.tensor.misc.imp.hack.Category;
 import dev.tensor.misc.imp.hack.Hack;
+import dev.tensor.misc.imp.setting.settings.BooleanSetting;
 import dev.tensor.misc.imp.setting.settings.EncryptedStringSetting;
 import dev.tensor.misc.imp.setting.settings.EnumSetting;
+
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * @author Hoosiers
@@ -35,12 +44,70 @@ public final class Translate extends Hack {
             }
         }
     };
-    public final EnumSetting language = new EnumSetting("Language", DeepLManager.Language.Spanish, new String[]{
+    public final BooleanSetting send = new BooleanSetting("Translate Sent", true, "Enable to apply a specified translation to sent messages.");
+    public final EnumSetting languageSent = new EnumSetting("Language To Send", DeepLManager.Language.Spanish, new String[]{
             "Select what language you want your messages translated to."
     });
+    public final BooleanSetting received = new BooleanSetting("Translate Received", false, "Enable to apply a specified translation to received messages. Expect high billed characters");
+    public final EnumSetting languageReceived = new EnumSetting("Language To Receive", DeepLManager.Language.English, new String[]{
+            "Select what language you want received messages to be translated to."
+    });
+    public final EnumSetting receivedColor = new EnumSetting("Received Color", ChatColor.LIGHT_GRAY, new String[]{
+            "This sets the text color for received translated messages."
+    });
+
+    private LanguageDetector detector = null;
+
+    private final CopyOnWriteArrayList<String> queuedRecievedMessages = new CopyOnWriteArrayList<>();
+
+    private String currentSender = null;
+    private boolean currentIsOwn = false;
+
+    @Override
+    public void onEnable(boolean isNull) {
+        if (this.detector == null) {
+            this.detector = LanguageDetectorBuilder.fromLanguages(Language.BULGARIAN, Language.CZECH, Language.DANISH, Language.DUTCH, Language.ENGLISH, Language.ESTONIAN, Language.FINNISH, Language.FRENCH, Language.GERMAN, Language.GREEK, Language.INDONESIAN, Language.ITALIAN, Language.POLISH, Language.PORTUGUESE, Language.RUSSIAN, Language.SPANISH, Language.TURKISH, Language.UKRAINIAN, Language.VIETNAMESE).build();
+        }
+
+        this.queuedRecievedMessages.clear();
+
+        this.currentSender = null;
+        this.currentIsOwn = false;
+    }
+
+    @Override
+    public void onClientTick() {
+        if (queuedRecievedMessages.isEmpty()) {
+            return;
+        }
+
+        if (this.detector == null) {
+            this.detector = LanguageDetectorBuilder.fromLanguages(Language.BULGARIAN, Language.CZECH, Language.DANISH, Language.DUTCH, Language.ENGLISH, Language.ESTONIAN, Language.FINNISH, Language.FRENCH, Language.GERMAN, Language.GREEK, Language.INDONESIAN, Language.ITALIAN, Language.POLISH, Language.PORTUGUESE, Language.RUSSIAN, Language.SPANISH, Language.TURKISH, Language.UKRAINIAN, Language.VIETNAMESE).build();
+        }
+
+        //todo: Figure out nice looking way for messages to look
+        //todo: Fix chat timestamps
+        this.queuedRecievedMessages.forEach(string -> {
+            Language ofMessage = this.detector.detectLanguageOf(string);
+            DeepLManager.Language convertedLanguage = this.convertLanguage(ofMessage);
+
+            if (convertedLanguage == null || this.languageReceived.getValue().equals(convertedLanguage)) {
+                this.sendMessageWithLinesColor(string);
+            }
+
+            this.getDeepLManager().addMessageToReceiveQueue(new ColoredText(string, ((ChatColor) this.receivedColor.getValue()).text()), (DeepLManager.Language) this.languageReceived.getValue());
+
+        });
+
+        this.queuedRecievedMessages.clear();
+    }
 
     @SuppressWarnings("unused")
     private final EventAction<ChatSentEvent> chatSentEventAction = this.addHackEventAction(new EventAction<>(ChatSentEvent.class, EventPriority.High, event -> {
+        if (!this.send.getValue()) {
+            return;
+        }
+
         if (event.isEncrypted) {
             return;
         }
@@ -60,8 +127,95 @@ public final class Translate extends Hack {
             return;
         }
 
-        this.getDeepLManager().addMessageToQueue(event.ARGS, (DeepLManager.Language) this.language.getValue());
+        this.getDeepLManager().addMessageToSendQueue(event.ARGS, (DeepLManager.Language) this.languageSent.getValue());
 
         event.cancel();
     }));
+
+    @SuppressWarnings("unused")
+    private final EventAction<PacketChatReceivedEvent> packetChatReceivedEventAction = this.addHackEventAction(new EventAction<>(PacketChatReceivedEvent.class, EventPriority.Highest, event -> {
+        if (!this.received.getValue()) {
+            return;
+        }
+
+        if (event.message == null || event.message.isEmpty() || event.message.equalsIgnoreCase(" ") || event.message.startsWith("/")) {
+            return;
+        }
+
+        if (event.message.contains("§")) {
+            this.currentSender = null;
+            this.currentIsOwn = false;
+            return;
+        }
+
+        if (event.message.startsWith("<")) {
+            int end = event.message.indexOf('>');
+
+            if (end > 1) {
+                String sender = event.message.substring(1, end);
+
+                this.currentSender = sender;
+                this.currentIsOwn = sender.equals(this.getPlayer().username);
+
+                if (this.currentIsOwn) {
+                    return;
+                }
+
+                this.queuedRecievedMessages.add(event.message);
+                event.cancel();
+
+                return;
+            }
+        }
+
+        if (this.currentSender != null && !this.currentIsOwn) {
+            this.queuedRecievedMessages.add(event.message);
+            event.cancel();
+        }
+    }));
+
+    private DeepLManager.Language convertLanguage(Language toConvert) {
+        switch (toConvert) {
+            case BULGARIAN:
+                return DeepLManager.Language.Bulgarian;
+            case CZECH:
+                return DeepLManager.Language.Czech;
+            case DANISH:
+                return DeepLManager.Language.Danish;
+            case DUTCH:
+                return DeepLManager.Language.Dutch;
+            case ENGLISH:
+                return DeepLManager.Language.English;
+            case ESTONIAN:
+                return DeepLManager.Language.Estonian;
+            case FINNISH:
+                return DeepLManager.Language.Finnish;
+            case FRENCH:
+                return DeepLManager.Language.French;
+            case GERMAN:
+                return DeepLManager.Language.German;
+            case GREEK:
+                return DeepLManager.Language.Greek;
+            case INDONESIAN:
+                return DeepLManager.Language.Indonesian;
+            case ITALIAN:
+                return DeepLManager.Language.Italian;
+            case POLISH:
+                return DeepLManager.Language.Polish;
+            case PORTUGUESE:
+                return DeepLManager.Language.Portuguese;
+            case RUSSIAN:
+                return DeepLManager.Language.Russian;
+            case SPANISH:
+                return DeepLManager.Language.Spanish;
+            case TURKISH:
+                return DeepLManager.Language.Turkish;
+            case UKRAINIAN:
+                return DeepLManager.Language.Ukrainian;
+            case VIETNAMESE:
+                return DeepLManager.Language.Vietnamese;
+            default:
+                return null;
+        }
+    }
 }

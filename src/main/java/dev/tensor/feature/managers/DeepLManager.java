@@ -5,6 +5,7 @@ import com.deepl.api.DeepLException;
 import com.deepl.api.TextResult;
 import dev.tensor.feature.hacks.Translate;
 import dev.tensor.misc.helpers.TensorLogger;
+import dev.tensor.misc.helpers.text.ColoredText;
 import dev.tensor.misc.helpers.text.Translit;
 import dev.tensor.misc.imp.manager.Manager;
 import dev.tensor.misc.imp.manager.PostLoadOrder;
@@ -34,11 +35,14 @@ public final class DeepLManager implements Manager {
      */
     private final ConcurrentHashMap<String, ConcurrentHashMap<String, String>> BIG_LANGUAGE_MAP = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, String> MESSAGE_QUEUE = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<ColoredText, String> RECEIVED_QUEUE = new ConcurrentHashMap<>();
     private final AtomicInteger billedCharacters = new AtomicInteger(0);
 
     private Translate translate;
     private DeepLClient client;
     private String API_CODE;
+
+    private String receiveColor;
 
     @Override
     public String getName() {
@@ -102,6 +106,57 @@ public final class DeepLManager implements Manager {
 
                             this.MESSAGE_QUEUE.remove(firstEntry.getKey());
                         }
+
+                    } else {
+                        this.MESSAGE_QUEUE.clear();
+                    }
+                }
+
+                if (!this.RECEIVED_QUEUE.isEmpty()) {
+                    if (!this.failsNullCheck() && this.isMultiplayer()) {
+                        Map.Entry<ColoredText, String> firstEntry = this.RECEIVED_QUEUE.entrySet().iterator().next();
+
+                        if (firstEntry != null) {
+                            String translated = this.getDeepLManager().translate(firstEntry.getKey().text, firstEntry.getValue());
+
+                            if (translated != null && !translated.isEmpty() && !translated.contains("®")) {
+                                String scrubbed = translated;
+
+                                if (firstEntry.getValue().equalsIgnoreCase(Language.Russian.getCode())) {
+                                    scrubbed = Language.Russian.passTranslit(scrubbed);
+
+                                } else if (firstEntry.getValue().equalsIgnoreCase(Language.Greek.getCode())) {
+                                    scrubbed = Language.Greek.passTranslit(scrubbed);
+
+                                } else if (firstEntry.getValue().equalsIgnoreCase(Language.Bulgarian.getCode())) {
+                                    scrubbed = Language.Bulgarian.passTranslit(scrubbed);
+
+                                } else if (firstEntry.getValue().equalsIgnoreCase(Language.Ukrainian.getCode())) {
+                                    scrubbed = Language.Ukrainian.passTranslit(scrubbed);
+                                }
+
+                                scrubbed = Translit.postTranslit(scrubbed);
+
+                                for (int i = 0; i < scrubbed.length(); i++) {
+                                    String c = String.valueOf(scrubbed.charAt(i));
+
+                                    if (!ChatAllowedCharacters.allowedCharacters.contains(c)) {
+                                        scrubbed = scrubbed.replace(c, "X");
+                                    }
+                                }
+
+                                if (scrubbed.length() > 100) {
+                                    scrubbed = scrubbed.substring(0, 99);
+                                }
+
+                                this.sendMessageWithLinesColor(firstEntry.getKey().color + scrubbed);
+                            }
+
+                            this.RECEIVED_QUEUE.remove(firstEntry.getKey());
+                        }
+
+                    } else {
+                        this.RECEIVED_QUEUE.clear();
                     }
                 }
             }
@@ -229,8 +284,12 @@ public final class DeepLManager implements Manager {
         }
     }
 
-    public void addMessageToQueue(String message, Language languageToTranslateTo) {
+    public void addMessageToSendQueue(String message, Language languageToTranslateTo) {
         this.MESSAGE_QUEUE.put(message, languageToTranslateTo.getCode());
+    }
+
+    public void addMessageToReceiveQueue(ColoredText message, Language languageToTranslateTo) {
+        this.RECEIVED_QUEUE.put(message, languageToTranslateTo.getCode());
     }
 
     public enum Language {
