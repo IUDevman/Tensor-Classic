@@ -2,7 +2,6 @@ package dev.tensor.feature.hacks;
 
 import dev.tensor.backend.events.constant.ChangeWorldEvent;
 import dev.tensor.backend.events.variable.BlockBreakPacketEvent;
-import dev.tensor.backend.mixins.accessors.ItemToolAccessor;
 import dev.tensor.misc.event.EventAction;
 import dev.tensor.misc.helpers.block.BlockCoords;
 import dev.tensor.misc.helpers.block.BlockList;
@@ -385,7 +384,7 @@ public final class Nuker extends Render3DHack {
                 this.getRotationManager().addToRotationQueue(this.getRotationTo(blockCoords.x, blockCoords.y, blockCoords.z), RotationPriority.Nuker);
             }
 
-            this.swapPacket14BlockDigStatus(new Packet14BlockDig(0, blockCoords.x, blockCoords.y, blockCoords.z, 0), blockCoords.block.blockID);
+            this.sendPacketBypass(new Packet14BlockDig(0, blockCoords.x, blockCoords.y, blockCoords.z, 0));
 
             if (this.swing.getValue()) {
                 this.getPlayer().swingItem();
@@ -398,7 +397,7 @@ public final class Nuker extends Render3DHack {
             case Vanilla:
                 Thread vanilla = new Thread(() -> {
                     int prevItem = this.getInventory().currentItem;
-                    int newItem = this.swapFor(blockCoords.block, prevItem);
+                    int newItem = this.swapFor(blockCoords.block, prevItem, this.swap.getValue(), this.INSTANT_BLOCKS);
 
                     float blockStrength = blockCoords.block.blockStrength(this.getPlayer());
 
@@ -426,7 +425,7 @@ public final class Nuker extends Render3DHack {
                     boolean shears = false;
 
                     if (this.checkForShearSwap(prevItem, newItem, blockCoords.block.blockID)) {
-                        this.swapPacket14BlockDigStatus(new Packet14BlockDig(0, blockCoords.x, blockCoords.y, blockCoords.z, 0), blockCoords.block.blockID);
+                        this.sendPacketBypass(new Packet14BlockDig(0, blockCoords.x, blockCoords.y, blockCoords.z, 0));
                         shears = true;
 
                     } else {
@@ -437,7 +436,7 @@ public final class Nuker extends Render3DHack {
                         this.getPlayer().swingItem();
                     }
 
-                    this.swapBack(prevItem, newItem);
+                    this.swapBack(prevItem, newItem, this.swapBack.getValue());
 
                     try {
                         Thread.sleep((long) timeMS);
@@ -451,15 +450,15 @@ public final class Nuker extends Render3DHack {
                         }
 
                         int prevItem1 = this.getInventory().currentItem;
-                        int newItem1 = this.swapFor(blockCoords.block, prevItem);
+                        int newItem1 = this.swapFor(blockCoords.block, prevItem, this.swap.getValue(), this.INSTANT_BLOCKS);
 
-                        this.swapPacket14BlockDigStatus(new Packet14BlockDig(2, blockCoords.x, blockCoords.y, blockCoords.z, 0), blockCoords.block.blockID);
+                        this.sendPacketBypass(new Packet14BlockDig(2, blockCoords.x, blockCoords.y, blockCoords.z, 0));
 
                         if (this.swing.getValue()) {
                             this.getPlayer().swingItem();
                         }
 
-                        this.swapBack(prevItem1, newItem1);
+                        this.swapBack(prevItem1, newItem1, this.swapBack.getValue());
                     }
 
                     this.prevBlocksMinedVanilla.add(blockCoords);
@@ -477,12 +476,12 @@ public final class Nuker extends Render3DHack {
                 }
 
                 int prevItem = this.getInventory().currentItem;
-                int newItem = this.swapFor(blockCoords.block, prevItem);
+                int newItem = this.swapFor(blockCoords.block, prevItem, this.swap.getValue(), this.INSTANT_BLOCKS);
 
                 boolean shears = false;
 
                 if (this.checkForShearSwap(prevItem, newItem, blockCoords.block.blockID)) {
-                    this.swapPacket14BlockDigStatus(new Packet14BlockDig(0, blockCoords.x, blockCoords.y, blockCoords.z, 0), blockCoords.block.blockID);
+                    this.sendPacketBypass(new Packet14BlockDig(0, blockCoords.x, blockCoords.y, blockCoords.z, 0));
                     shears = true;
 
                 } else {
@@ -490,137 +489,16 @@ public final class Nuker extends Render3DHack {
                 }
 
                 if (!shears) {
-                    this.swapPacket14BlockDigStatus(new Packet14BlockDig(2, blockCoords.x, blockCoords.y, blockCoords.z, 0), blockCoords.block.blockID);
+                    this.sendPacketBypass(new Packet14BlockDig(2, blockCoords.x, blockCoords.y, blockCoords.z, 0));
                 }
 
                 if (this.swing.getValue()) {
                     this.getPlayer().swingItem();
                 }
 
-                this.swapBack(prevItem, newItem);
+                this.swapBack(prevItem, newItem, this.swapBack.getValue());
 
                 break;
-        }
-    }
-
-    private void swapPacket14BlockDigStatus(Packet14BlockDig packet, int blockID) {
-        /*
-        InfiniteDurability retired 06/21/2026
-
-        InfiniteDurability infiniteDurability = this.getHackManager().getHack(InfiniteDurability.class);
-
-        if (infiniteDurability != null && infiniteDurability.isEnabled()) {
-            boolean hasDispatched = infiniteDurability.runSwapProtocol(packet, (blockID == Block.web.blockID || blockID == Block.leaves.blockID));
-
-            if (!hasDispatched) {
-                this.sendPacketBypass(packet);
-            }
-
-        } else {
-            this.sendPacketBypass(packet);
-        }
-         */
-
-        this.sendPacketBypass(packet);
-    }
-
-    private boolean checkForShearSwap(int prevItem, int newItem, int blockID) {
-        if (blockID != Block.web.blockID && blockID != Block.leaves.blockID) {
-            return false;
-        }
-
-        if (newItem != -1) {
-            ItemStack itemStack = this.getInventory().getStackInSlot(newItem);
-
-            return itemStack != null && itemStack.getItem() instanceof ItemShears;
-        }
-
-        ItemStack prevItemStack = this.getInventory().getStackInSlot(prevItem);
-
-        return prevItemStack != null && prevItemStack.getItem() instanceof ItemShears;
-    }
-
-    private int swapFor(Block block, int currentItemSlot) {
-        AutoNine autoNine = this.getHackManager().getHack(AutoNine.class);
-
-        if (autoNine != null && autoNine.isEnabled()) {
-            this.getInventory().currentItem = 9;
-            autoNine.swapAndFindBestBlock(block, block.blockID);
-            return 9;
-        }
-
-        if (!this.swap.getValue()) {
-            return -1;
-        }
-
-        if (block == Block.bedrock) {
-            return -1;
-        }
-
-        if (this.INSTANT_BLOCKS.containsBlock(block)) {
-            return -1;
-        }
-
-        int swapSlot = currentItemSlot;
-        float currentStrength = 0;
-
-        ItemStack currentItem = this.getInventory().getStackInSlot(swapSlot);
-
-        if (currentItem != null) {
-            if (currentItem.getItem() instanceof ItemTool) {
-                currentStrength = currentItem.getItem().getStrVsBlock(currentItem, block);
-            } else {
-                currentStrength = currentItem.getStrVsBlock(block);
-            }
-        }
-
-        for (int i = 0; i < 9; i++) {
-
-            ItemStack itemStack = this.getInventory().getStackInSlot(i);
-
-            if (itemStack == null) {
-                continue;
-            }
-
-            float strength;
-
-            if (itemStack.getItem() instanceof ItemTool) {
-                strength = itemStack.getItem().getStrVsBlock(itemStack, block);
-            } else {
-                strength = itemStack.getStrVsBlock(block);
-            }
-
-            if (itemStack.getItem() instanceof ItemPickaxe && this.isBlockOnBullshitListForSwap(block.blockID)) {
-                ItemTool tool = (ItemTool) itemStack.getItem();
-
-                strength = 10 + ((ItemToolAccessor) tool).tensor_getToolMaterial().getHarvestLevel();
-            }
-
-            if (strength > currentStrength) {
-                currentStrength = strength;
-                swapSlot = i;
-            }
-        }
-
-        if (swapSlot != currentItemSlot) {
-            this.getInventory().currentItem = swapSlot;
-            return swapSlot;
-        } else {
-            return -1;
-        }
-    }
-
-    private void swapBack(int oldSlot, int newSlot) {
-        if (!this.swapBack.getValue() || newSlot == 9) {
-            return;
-        }
-
-        if (newSlot == -1) {
-            return;
-        }
-
-        if (oldSlot != newSlot) {
-            this.getInventory().currentItem = oldSlot;
         }
     }
 

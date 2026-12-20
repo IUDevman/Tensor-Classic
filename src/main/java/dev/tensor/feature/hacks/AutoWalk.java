@@ -19,40 +19,56 @@ public final class AutoWalk extends Hack {
     }
 
     public final BooleanSetting toggleOnDeath = new BooleanSetting("Toggle On Death", true, "Disables the hack on death.");
+    public final BooleanSetting pauseForAutoTunnel = new BooleanSetting("Pause for AutoTunnel", true, "Enable to stop this hack from walking when AutoTunnel is enabled.");
+
+    private boolean triggered = true;
 
     @Override
     public void onDisable(boolean isNull) {
+        this.triggered = false;
+
         if (!isNull) {
             if (this.getMinecraft().currentScreen != null) {
-                this.updateMove(false);
+                this.updateAutoWalk(false);
                 return;
             }
 
             if (!Keyboard.isKeyDown(this.getMinecraft().gameSettings.keyBindForward.keyCode)) {
-                this.updateMove(false);
+                this.updateAutoWalk(false);
             }
         }
     }
 
     @Override
     public void onClientTick() {
+        if (this.pauseForAutoTunnel.getValue()) {
+            AutoTunnel autoTunnel = this.getHackManager().getHack(AutoTunnel.class);
+
+            if (autoTunnel != null && autoTunnel.isEnabled() && autoTunnel.walk.getValue()) {
+
+                if (this.triggered && !Keyboard.isKeyDown(this.getMinecraft().gameSettings.keyBindForward.keyCode)) {
+                    this.updateAutoWalk(false);
+                }
+
+                return;
+            }
+        }
+
         HephFreecam hephFreecam = this.getHackManager().getHack(HephFreecam.class);
 
         if (hephFreecam.isEnabled() && !Keyboard.isKeyDown(this.getMinecraft().gameSettings.keyBindForward.keyCode)) {
-            this.updateMove(false);
+            this.updateAutoWalk(false);
+            this.triggered = false;
             return;
         }
 
 
         if (this.getMinecraft().currentScreen != null) {
-            this.updateMove(true);
+            this.updateAutoWalk(true);
+            this.triggered = true;
             return;
         }
 
-        this.updateMove(!Keyboard.isKeyDown(this.getMinecraft().gameSettings.keyBindBack.keyCode));
-    }
-
-    private void updateMove(boolean enabled) {
-        this.getPlayer().handleKeyPress(this.getMinecraft().gameSettings.keyBindForward.keyCode, enabled);
+        this.updateAutoWalk(!Keyboard.isKeyDown(this.getMinecraft().gameSettings.keyBindBack.keyCode));
     }
 }

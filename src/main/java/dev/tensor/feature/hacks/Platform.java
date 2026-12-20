@@ -58,7 +58,7 @@ public final class Platform extends Render3DHack {
     public final BooleanSetting rotate = new BooleanSetting("Rotate", true, "Enable to adjust the players rotation to where you are placing. Managed by the global Rotation hack.");
     public final BooleanSetting swing = new BooleanSetting("Swing", true, "Swings the players arm when placing blocks.");
     public final EnumSetting swap = new EnumSetting("Swap To", Swap.First, new String[]{
-            "This defines how the hack should swap to blocks. The hack will never swap to a block type defined in the Filter Item List.",
+            "This defines how the hack should swap to blocks. The hack will never swap to a block type defined in the Ignore Item List.",
             "None® Hack does not swap hand at all.",
             "First® Hack swaps to the first available block in the inventory (0 -> 8 slots).",
             "Defined® Hack swaps to the slot defined in the setting below.",

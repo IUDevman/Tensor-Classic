@@ -2,8 +2,10 @@ package dev.tensor.misc.imp;
 
 import dev.tensor.TensorClassic;
 import dev.tensor.backend.mixins.accessors.GuiIngameAccessor;
+import dev.tensor.backend.mixins.accessors.ItemToolAccessor;
 import dev.tensor.backend.mixins.accessors.NetClientHandlerAccessor;
 import dev.tensor.backend.mixins.accessors.NetworkManagerAccessor;
+import dev.tensor.feature.hacks.AutoNine;
 import dev.tensor.feature.hacks.AutoReconnect;
 import dev.tensor.feature.hacks.HephFreecam;
 import dev.tensor.feature.hacks.Xray;
@@ -11,6 +13,7 @@ import dev.tensor.feature.managers.*;
 import dev.tensor.misc.event.EventAction;
 import dev.tensor.misc.event.imp.Event;
 import dev.tensor.misc.helpers.TensorLogger;
+import dev.tensor.misc.helpers.block.BlockList;
 import dev.tensor.misc.helpers.rotation.Rotation;
 import dev.tensor.misc.helpers.rotation.RotationPriority;
 import dev.tensor.misc.helpers.text.ChatColor;
@@ -457,5 +460,138 @@ public interface Globals {
         }
 
         this.getMinecraft().playerController.attackEntity(this.getPlayer(), entity);
+    }
+
+    default float getPlayerYaw(boolean useFreecam) {
+        float yaw = this.getPlayer().rotationYaw;
+
+        if (useFreecam) {
+            HephFreecam freecam1 = this.getHackManager().getHack(HephFreecam.class);
+
+            if (freecam1 != null && freecam1.isEnabled()) {
+                yaw = freecam1.oldYaw;
+            }
+        }
+
+        while (yaw <= 0) {
+            yaw += 360;
+        }
+
+        while (yaw > 360) {
+            yaw -= 360;
+        }
+
+        return yaw;
+    }
+
+    default float cardinalPlayerYaw(int degrees, boolean useFreecam) {
+        float currentYaw = this.getPlayerYaw(useFreecam);
+        int count = Math.round(currentYaw / degrees);
+
+        return count * degrees;
+    }
+
+    default boolean checkForShearSwap(int prevItem, int newItem, int blockID) {
+        if (blockID != Block.web.blockID && blockID != Block.leaves.blockID) {
+            return false;
+        }
+
+        if (newItem != -1) {
+            ItemStack itemStack = this.getInventory().getStackInSlot(newItem);
+
+            return itemStack != null && itemStack.getItem() instanceof ItemShears;
+        }
+
+        ItemStack prevItemStack = this.getInventory().getStackInSlot(prevItem);
+
+        return prevItemStack != null && prevItemStack.getItem() instanceof ItemShears;
+    }
+
+    default int swapFor(Block block, int currentItemSlot, boolean swap, BlockList INSTANT_BLOCKS) {
+        AutoNine autoNine = this.getHackManager().getHack(AutoNine.class);
+
+        if (autoNine != null && autoNine.isEnabled()) {
+            this.getInventory().currentItem = 9;
+            autoNine.swapAndFindBestBlock(block, block.blockID);
+            return 9;
+        }
+
+        if (!swap) {
+            return -1;
+        }
+
+        if (block == Block.bedrock) {
+            return -1;
+        }
+
+        if (INSTANT_BLOCKS.containsBlock(block)) {
+            return -1;
+        }
+
+        int swapSlot = currentItemSlot;
+        float currentStrength = 0;
+
+        ItemStack currentItem = this.getInventory().getStackInSlot(swapSlot);
+
+        if (currentItem != null) {
+            if (currentItem.getItem() instanceof ItemTool) {
+                currentStrength = currentItem.getItem().getStrVsBlock(currentItem, block);
+            } else {
+                currentStrength = currentItem.getStrVsBlock(block);
+            }
+        }
+
+        for (int i = 0; i < 9; i++) {
+
+            ItemStack itemStack = this.getInventory().getStackInSlot(i);
+
+            if (itemStack == null) {
+                continue;
+            }
+
+            float strength;
+
+            if (itemStack.getItem() instanceof ItemTool) {
+                strength = itemStack.getItem().getStrVsBlock(itemStack, block);
+            } else {
+                strength = itemStack.getStrVsBlock(block);
+            }
+
+            if (itemStack.getItem() instanceof ItemPickaxe && this.isBlockOnBullshitListForSwap(block.blockID)) {
+                ItemTool tool = (ItemTool) itemStack.getItem();
+
+                strength = 10 + ((ItemToolAccessor) tool).tensor_getToolMaterial().getHarvestLevel();
+            }
+
+            if (strength > currentStrength) {
+                currentStrength = strength;
+                swapSlot = i;
+            }
+        }
+
+        if (swapSlot != currentItemSlot) {
+            this.getInventory().currentItem = swapSlot;
+            return swapSlot;
+        } else {
+            return -1;
+        }
+    }
+
+    default void swapBack(int oldSlot, int newSlot, boolean swapBack) {
+        if (!swapBack || newSlot == 9) {
+            return;
+        }
+
+        if (newSlot == -1) {
+            return;
+        }
+
+        if (oldSlot != newSlot) {
+            this.getInventory().currentItem = oldSlot;
+        }
+    }
+
+    default void updateAutoWalk(boolean enabled) {
+        this.getPlayer().handleKeyPress(this.getMinecraft().gameSettings.keyBindForward.keyCode, enabled);
     }
 }

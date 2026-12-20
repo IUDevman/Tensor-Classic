@@ -23,6 +23,7 @@ public final class YawLock extends Hack {
     });
     public final IntegerSetting value = new IntegerSetting("Input Value", 45, 0, 360, "Degrees", "The defined degree value to lock your rotation at.");
     public final BooleanSetting freecam = new BooleanSetting("Freecam", false, "Enable to apply yaw lock when in freecam.");
+    public final BooleanSetting pauseForAutoTunnel = new BooleanSetting("Pause for AutoTunnel", true, "Enable to stop this hack from adjusting yaw when AutoTunnel is enabled.");
 
     private boolean needsYaw = false;
     private float toYaw = 0;
@@ -34,7 +35,7 @@ public final class YawLock extends Hack {
             return;
         }
 
-        this.toYaw = this.getPlayerYaw();
+        this.toYaw = this.getPlayerYaw(this.freecam.getValue());
     }
 
     @Override
@@ -45,6 +46,12 @@ public final class YawLock extends Hack {
 
     @Override
     public void onClientTick() {
+        AutoTunnel autoTunnel = this.getHackManager().getHack(AutoTunnel.class);
+
+        if (this.pauseForAutoTunnel.getValue() && autoTunnel != null && autoTunnel.isEnabled() && autoTunnel.lockYaw.getValue()) {
+            return;
+        }
+
         if (!this.freecam.getValue()) {
             HephFreecam freecam1 = this.getHackManager().getHack(HephFreecam.class);
 
@@ -54,7 +61,7 @@ public final class YawLock extends Hack {
         }
 
         if (this.needsYaw) {
-            this.toYaw = this.getPlayerYaw();
+            this.toYaw = this.getPlayerYaw(this.freecam.getValue());
             this.needsYaw = false;
         }
 
@@ -68,45 +75,16 @@ public final class YawLock extends Hack {
                 yaw = this.toYaw;
                 break;
             case Cardinal_45:
-                yaw = this.cardinalPlayerYaw(45);
+                yaw = this.cardinalPlayerYaw(45, this.freecam.getValue());
                 break;
             case Cardinal_90:
-                yaw = this.cardinalPlayerYaw(90);
+                yaw = this.cardinalPlayerYaw(90, this.freecam.getValue());
                 break;
         }
 
         if (this.getPlayer().rotationYaw != yaw) {
             this.getPlayer().rotationYaw = yaw;
         }
-    }
-
-    private float getPlayerYaw() {
-        float yaw = this.getPlayer().rotationYaw;
-
-        if (!this.freecam.getValue()) {
-            HephFreecam freecam1 = this.getHackManager().getHack(HephFreecam.class);
-
-            if (freecam1 != null && freecam1.isEnabled()) {
-                yaw = freecam1.oldYaw;
-            }
-        }
-
-        while (yaw <= 0) {
-            yaw += 360;
-        }
-
-        while (yaw > 360) {
-            yaw -= 360;
-        }
-
-        return yaw;
-    }
-
-    private float cardinalPlayerYaw(int degrees) {
-        float currentYaw = this.getPlayerYaw();
-        int count = Math.round(currentYaw / degrees);
-
-        return count * degrees;
     }
 
     private enum Mode {

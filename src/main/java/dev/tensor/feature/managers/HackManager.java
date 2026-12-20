@@ -60,6 +60,7 @@ public final class HackManager implements Manager {
         this.addHack(new AutoEat());
         this.addHack(new AutoGG());
         this.addHack(new AutoLogin());
+        this.addHack(new AutoTunnel());
         this.addHack(new AutoNine());
         this.addHack(new AutoReconnect());
         this.addHack(new AutoRespawn());

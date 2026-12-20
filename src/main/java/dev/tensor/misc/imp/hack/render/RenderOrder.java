@@ -19,6 +19,7 @@ public enum RenderOrder {
     BreakProgress(90),
     BlockHighlight(100),
     Scaffold_or_Platform(110),
+    AutoTunnel(115),
     Nuker(120),
     Search(130),
     SlimeChunks(140),
