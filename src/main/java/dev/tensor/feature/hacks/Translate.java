@@ -17,6 +17,7 @@ import dev.tensor.misc.imp.setting.settings.BooleanSetting;
 import dev.tensor.misc.imp.setting.settings.EncryptedStringSetting;
 import dev.tensor.misc.imp.setting.settings.EnumSetting;
 
+import java.util.ArrayList;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
@@ -89,24 +90,54 @@ public final class Translate extends Hack {
             this.detector = LanguageDetectorBuilder.fromLanguages(Language.BULGARIAN, Language.CZECH, Language.DANISH, Language.DUTCH, Language.ENGLISH, Language.ESTONIAN, Language.FINNISH, Language.FRENCH, Language.GERMAN, Language.GREEK, Language.INDONESIAN, Language.ITALIAN, Language.POLISH, Language.PORTUGUESE, Language.RUSSIAN, Language.SPANISH, Language.TURKISH, Language.UKRAINIAN, Language.VIETNAMESE).build();
         }
 
-        //todo: make this merge split messages I forgot
-        this.queuedReceivedMessages.forEach(string -> {
-            Language ofMessage = this.detector.detectLanguageOf(string);
+        ArrayList<String> merged = new ArrayList<>();
+        StringBuilder current = null;
+
+        for (String raw : this.queuedReceivedMessages) {
+            String clean = raw.replaceAll("§.", "");
+
+            if (clean.startsWith("<")) {
+                if (current != null) {
+                    merged.add(current.toString());
+                }
+
+                current = new StringBuilder(raw);
+
+            } else if (current != null) {
+                current.append(raw);
+
+            } else {
+                merged.add(raw);
+            }
+        }
+
+        if (current != null) {
+            merged.add(current.toString());
+        }
+
+        this.queuedReceivedMessages.clear();
+
+        for (String string : merged) {
+            Language ofMessage = this.detector.detectLanguageOf(string.replaceAll("§.", ""));
             DeepLManager.Language convertedLanguage = this.convertLanguage(ofMessage);
 
             if (convertedLanguage == null || this.languageReceived.getValue().equals(convertedLanguage)) {
                 this.handleMessage(string);
-                return;
+                continue;
             }
 
-            String name = string.substring(0, string.indexOf(">") + 1);
-            String toTranslate = string.substring(name.length() + 2);
+            int firstSep = string.indexOf('>');
+
+            if (firstSep == -1) {
+                this.handleMessage(string);
+                continue;
+            }
+
+            String name = string.substring(0, firstSep + 1);
+            String toTranslate = string.substring(firstSep + 2);
 
             this.getDeepLManager().addMessageToReceiveQueue(new ColoredTranslateText(string, name, toTranslate, ((ChatColor) this.receivedColor.getValue()).text()), (DeepLManager.Language) this.languageReceived.getValue());
-
-        });
-
-        this.queuedReceivedMessages.clear();
+        }
     }
 
     @SuppressWarnings("unused")
