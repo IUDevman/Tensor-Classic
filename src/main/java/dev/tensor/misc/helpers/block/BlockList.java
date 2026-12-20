@@ -335,6 +335,40 @@ public final class BlockList implements Globals {
         return new ArrayList<>(LOGICAL_SEARCH);
     }
 
+    private static final ArrayList<String> TUNNEL_WALKABLE = new ArrayList<>();
+
+    public static ArrayList<String> TUNNEL_WALKABLE() {
+        if (TUNNEL_WALKABLE.isEmpty()) {
+            TUNNEL_WALKABLE.add(String.valueOf(Block.torchWood.blockID));
+            TUNNEL_WALKABLE.add(String.valueOf(Block.torchRedstoneIdle.blockID));
+            TUNNEL_WALKABLE.add(String.valueOf(Block.torchRedstoneActive.blockID));
+            TUNNEL_WALKABLE.add(String.valueOf(Block.signWall.blockID));
+            TUNNEL_WALKABLE.add(String.valueOf(Block.signPost.blockID));
+            TUNNEL_WALKABLE.add(String.valueOf(Block.tallGrass.blockID));
+            TUNNEL_WALKABLE.add(String.valueOf(Block.deadBush.blockID));
+            TUNNEL_WALKABLE.add(String.valueOf(Block.redstoneWire.blockID));
+            TUNNEL_WALKABLE.add(String.valueOf(Block.redstoneRepeaterActive.blockID));
+            TUNNEL_WALKABLE.add(String.valueOf(Block.redstoneRepeaterIdle.blockID));
+            TUNNEL_WALKABLE.add(String.valueOf(Block.lever.blockID));
+            TUNNEL_WALKABLE.add(String.valueOf(Block.rail.blockID));
+            TUNNEL_WALKABLE.add(String.valueOf(Block.railDetector.blockID));
+            TUNNEL_WALKABLE.add(String.valueOf(Block.railPowered.blockID));
+            TUNNEL_WALKABLE.add(String.valueOf(Block.mushroomRed.blockID));
+            TUNNEL_WALKABLE.add(String.valueOf(Block.mushroomBrown.blockID));
+            TUNNEL_WALKABLE.add(String.valueOf(Block.button.blockID));
+            TUNNEL_WALKABLE.add(String.valueOf(Block.pressurePlatePlanks.blockID));
+            TUNNEL_WALKABLE.add(String.valueOf(Block.pressurePlateStone.blockID));
+            TUNNEL_WALKABLE.add(String.valueOf(Block.crops.blockID));
+            TUNNEL_WALKABLE.add(String.valueOf(Block.sapling.blockID));
+            TUNNEL_WALKABLE.add(String.valueOf(Block.portal.blockID));
+            TUNNEL_WALKABLE.add(String.valueOf(Block.reed.blockID));
+            TUNNEL_WALKABLE.add(String.valueOf(Block.plantRed.blockID));
+            TUNNEL_WALKABLE.add(String.valueOf(Block.plantYellow.blockID));
+        }
+
+        return new ArrayList<>(TUNNEL_WALKABLE);
+    }
+
     private static final ArrayList<String> CUSTOM = new ArrayList<>();
 
     public static ArrayList<String> CUSTOM() {

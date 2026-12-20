@@ -113,6 +113,7 @@ public final class AutoTunnel extends Render3DHack {
 
     private final BlockList INSTANT_BLOCKS = new BlockList(BlockList.BREAK_INSTANT());
     private final BlockList BLOCKED_BLOCKS = new BlockList(BlockList.NUKER_BLOCKLIST());
+    private final BlockList WALKABLE_BLOCKS = new BlockList(BlockList.TUNNEL_WALKABLE());
     private final BlockList TO_PLACE_BLOCKS = new BlockList(BlockList.WATER_LAVA());
 
     private int delayTicks = 0;
@@ -447,7 +448,20 @@ public final class AutoTunnel extends Render3DHack {
 
             int blockID = this.getWorld().getBlockId(integers[0], integers[1], integers[2]);
 
-            if (blockID != 0 && !this.BLOCKED_BLOCKS.containsBlock(blockID)) {
+            if (blockID != 0 && !this.BLOCKED_BLOCKS.containsBlock(blockID) && !this.WALKABLE_BLOCKS.containsBlock(blockID)) {
+                toReturn.add(new BlockCoords(true, Block.blocksList[blockID], integers[0], integers[1], integers[2]));
+            }
+        });
+
+        toCheck.clear();
+
+        this.addAllNoDuplicates(this.getOffsetForDirection(startX, startY - 1, startZ, yaw, true, this.depth.getValue()), toCheck);
+
+        toCheck.forEach(integers -> {
+
+            int blockID = this.getWorld().getBlockId(integers[0], integers[1], integers[2]);
+
+            if (blockID != 0 && this.WALKABLE_BLOCKS.containsBlock(blockID) && blockID != Block.portal.blockID) {
                 toReturn.add(new BlockCoords(true, Block.blocksList[blockID], integers[0], integers[1], integers[2]));
             }
         });
