@@ -47,6 +47,7 @@ public final class AutoTunnel extends Render3DHack {
     public final BooleanSetting disableOnDisconnect = new BooleanSetting("Disable on Disconnect", false, "Enable to disable this hack if you disconnect from the server.");
     public final BooleanSetting walk = new BooleanSetting("Walk", true, "Enable to automatically walk forward while building tunnel.");
     public final BooleanSetting safeWalk = new BooleanSetting("Safe Walk", true, "Prevents the player from falling off of ledges. Is useful if you run out of blocks.");
+    public final BooleanSetting hoverPortals = new BooleanSetting("Hover Portals", false, "Enable to hover over portals that are below your feet while tunneling. Fixes a very edge-case.");
     public final BooleanSetting placeBlocks = new BooleanSetting("Place Blocks", true, "Enable to place blocks down at your feet.");
     public final BooleanSetting lockYaw = new BooleanSetting("Lock Yaw", true, "Enable to lock your yaw rotation to a defined position.");
     public final EnumSetting yawMode = new EnumSetting("Yaw Mode", YawMode.Cardinal_45, new String[]{
@@ -111,6 +112,8 @@ public final class AutoTunnel extends Render3DHack {
 
     private final ArrayList<Thread> activeThreads = new ArrayList<>();
 
+    private final ArrayList<int[]> problemPortals = new ArrayList<>();
+
     private final BlockList INSTANT_BLOCKS = new BlockList(BlockList.BREAK_INSTANT());
     private final BlockList BLOCKED_BLOCKS = new BlockList(BlockList.NUKER_BLOCKLIST());
     private final BlockList WALKABLE_BLOCKS = new BlockList(BlockList.TUNNEL_WALKABLE());
@@ -132,6 +135,7 @@ public final class AutoTunnel extends Render3DHack {
         this.renderBlocksToMine.clear();
         this.prevBlocksMinedVanilla.clear();
         this.blocksToPlace.clear();
+        this.problemPortals.clear();
 
         this.activeThreads.forEach(Thread::interrupt);
         this.activeThreads.clear();
@@ -146,9 +150,29 @@ public final class AutoTunnel extends Render3DHack {
 
     @Override
     public void onClientTick() {
+
         HephFreecam freecam = this.getHackManager().getHack(HephFreecam.class);
 
         boolean shouldFreecam = freecam != null && freecam.isEnabled();
+
+        if (!this.problemPortals.isEmpty()) {
+            ArrayList<int[]> toRemove = new ArrayList<>();
+
+            this.problemPortals.forEach(ints -> {
+
+                double diffX = shouldFreecam ? freecam.oldX - ints[0]: this.getPlayer().posX - ints[0];
+                double diffY = shouldFreecam ? freecam.oldY - ints[1] : this.getPlayer().posY - ints[1];
+                double diffZ = shouldFreecam ? freecam.oldZ - ints[2] : this.getPlayer().posZ - ints[2];
+
+                if (this.getDistanceSq(diffX, diffY, diffZ) >= 64) {
+                    toRemove.add(ints);
+                }
+            });
+
+            if (!toRemove.isEmpty()) {
+                this.problemPortals.removeAll(toRemove);
+            }
+        }
 
         if (shouldFreecam && this.shouldWalk) {
             this.stopWalk();
@@ -417,6 +441,8 @@ public final class AutoTunnel extends Render3DHack {
         this.queueToRemove.clear();
         this.renderBlocksToMine.clear();
         this.prevBlocksMinedVanilla.clear();
+        this.blocksToPlace.clear();
+        this.problemPortals.clear();
 
         this.activeThreads.forEach(Thread::interrupt);
         this.activeThreads.clear();
@@ -463,6 +489,10 @@ public final class AutoTunnel extends Render3DHack {
 
             if (blockID != 0 && this.WALKABLE_BLOCKS.containsBlock(blockID) && blockID != Block.portal.blockID) {
                 toReturn.add(new BlockCoords(true, Block.blocksList[blockID], integers[0], integers[1], integers[2]));
+            }
+
+            if (this.hoverPortals.getValue() && blockID == Block.portal.blockID) {
+                this.problemPortals.add(integers);
             }
         });
 
@@ -1167,6 +1197,27 @@ public final class AutoTunnel extends Render3DHack {
                     break;
             }
         }
+    }
+
+    public boolean isBadPortal(int x, int y, int z) {
+        if (this.problemPortals.isEmpty()) {
+            return false;
+        }
+
+        AtomicBoolean isBad = new AtomicBoolean(false);
+
+        this.problemPortals.forEach(ints -> {
+
+            if (isBad.get()) {
+                return;
+            }
+
+            if (ints[0] == x && ints[1] == y && ints[2] == z) {
+                isBad.set(true);
+            }
+        });
+
+        return isBad.get();
     }
 
     private enum Width {
