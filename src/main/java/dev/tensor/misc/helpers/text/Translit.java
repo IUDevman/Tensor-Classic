@@ -128,6 +128,13 @@ public final class Translit {
             GENERAL_TRANSLIT.put('ự', "u");
             GENERAL_TRANSLIT.put('ỷ', "y");
             GENERAL_TRANSLIT.put('ỵ', "y");
+            GENERAL_TRANSLIT.put('“', "\"");
+            GENERAL_TRANSLIT.put('”', "\"");
+            GENERAL_TRANSLIT.put('‘', "'");
+            GENERAL_TRANSLIT.put('’', "'");
+            GENERAL_TRANSLIT.put('–', "-");
+            GENERAL_TRANSLIT.put('—', "-");
+            GENERAL_TRANSLIT.put('…', "...");
         }
 
         return transliterate(text, GENERAL_TRANSLIT);

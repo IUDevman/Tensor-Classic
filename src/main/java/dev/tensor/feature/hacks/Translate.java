@@ -45,7 +45,7 @@ public final class Translate extends Hack {
             }
         }
     };
-    public final BooleanSetting send = new BooleanSetting("Translate Sent", true, "Enable to apply a specified translation to sent messages.");
+    public final BooleanSetting send = new BooleanSetting("Translate Sent", false, "Enable to apply a specified translation to sent messages.");
     public final EnumSetting languageSent = new EnumSetting("Language To Send", DeepLManager.Language.Spanish, new String[]{
             "Select what language you want your messages translated to."
     });
