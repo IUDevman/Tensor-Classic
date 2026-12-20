@@ -149,11 +149,55 @@ public final class AutoTunnel extends Render3DHack {
 
         boolean shouldFreecam = freecam != null && freecam.isEnabled();
 
-        if (shouldFreecam) {
+        if (shouldFreecam && this.shouldWalk) {
             this.stopWalk();
         }
 
-        if (!shouldFreecam && this.lockYaw.getValue()) {
+        if (shouldFreecam) {
+            if (!this.renderBlocksToMine.isEmpty()) {
+                ArrayList<BlockCoords> toRemove = new ArrayList<>();
+
+                this.renderBlocksToMine.forEach(blockCoords -> {
+
+                    if (blockCoords.block.blockID != this.getWorld().getBlockId(blockCoords.x, blockCoords.y, blockCoords.z)) {
+                        toRemove.add(blockCoords);
+                    }
+                });
+
+                if (!toRemove.isEmpty()) {
+                    this.renderBlocksToMine.removeAll(toRemove);
+
+                    if (this.mergeFaces.getValue()) {
+                        this.renderBlocksToMine.forEach(blockCoords -> blockCoords.updateNeighborMap(this.renderBlocksToMine));
+                    }
+                }
+            }
+
+            if (!this.blocksToPlace.isEmpty()) {
+                ArrayList<BoxPos> toRemove = new ArrayList<>();
+
+                this.blocksToPlace.forEach(boxPos -> {
+
+                    int id = this.getWorld().getBlockId(boxPos.x, boxPos.y, boxPos.z);
+
+                    if (id != 0 && !this.BLOCKED_BLOCKS.containsBlock(id)) {
+                        toRemove.add(boxPos);
+                    }
+                });
+
+                if (!toRemove.isEmpty()) {
+                    this.blocksToPlace.removeAll(toRemove);
+
+                    if (this.mergeFaces.getValue()) {
+                        this.blocksToPlace.forEach(boxPos -> boxPos.updateNeighborMapFromArrayList(this.blocksToPlace));
+                    }
+                }
+            }
+
+            return;
+        }
+
+        if (this.lockYaw.getValue()) {
             float yaw = 0;
 
             switch ((YawMode) this.yawMode.getValue()) {
@@ -170,7 +214,7 @@ public final class AutoTunnel extends Render3DHack {
             }
         }
 
-        if (!shouldFreecam && this.walk.getValue() && this.shouldWalk) {
+        if (this.walk.getValue() && this.shouldWalk) {
             this.updateAutoWalk(true);
         }
 
