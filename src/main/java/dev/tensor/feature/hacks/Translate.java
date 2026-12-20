@@ -77,6 +77,10 @@ public final class Translate extends Hack {
 
     @Override
     public void onClientTick() {
+        if (!this.hasAPICode()) {
+            return;
+        }
+
         if (this.queuedReceivedMessages.isEmpty()) {
             return;
         }
@@ -106,6 +110,10 @@ public final class Translate extends Hack {
 
     @SuppressWarnings("unused")
     private final EventAction<ChatSentEvent> chatSentEventAction = this.addHackEventAction(new EventAction<>(ChatSentEvent.class, EventPriority.High, event -> {
+        if (!this.hasAPICode()) {
+            return;
+        }
+
         if (!this.send.getValue()) {
             return;
         }
@@ -136,6 +144,10 @@ public final class Translate extends Hack {
 
     @SuppressWarnings("unused")
     private final EventAction<PacketChatReceivedEvent> packetChatReceivedEventAction = this.addHackEventAction(new EventAction<>(PacketChatReceivedEvent.class, EventPriority.Highest, event -> {
+        if (!this.hasAPICode()) {
+            return;
+        }
+
         if (!this.received.getValue()) {
             return;
         }
@@ -219,6 +231,10 @@ public final class Translate extends Hack {
             default:
                 return null;
         }
+    }
+
+    private boolean hasAPICode() {
+        return !this.deepL_API_Code.getValue().equalsIgnoreCase(this.deepL_API_Code.getDefaultValue());
     }
 
     //todo: Fix chat timestamps
