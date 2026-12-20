@@ -20,7 +20,7 @@ import java.awt.*;
 public final class ClickGUI extends Hack {
 
     @Override
-    public boolean shouldDisableOnDisconnect() {
+    public boolean shouldDisableOnCloseGame() {
         return true;
     }
 

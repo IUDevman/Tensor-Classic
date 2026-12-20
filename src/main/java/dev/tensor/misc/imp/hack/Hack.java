@@ -105,7 +105,7 @@ public abstract class Hack implements Globals {
 
     public final void setEnabled(boolean ENABLED) {
         if (ENABLED) {
-            if (this.shouldDisableOnDisconnect() && this.failsNullCheck()) {
+            if (this.shouldDisableOnCloseGame() && this.failsNullCheck()) {
                 return;
             }
 
@@ -268,7 +268,7 @@ public abstract class Hack implements Globals {
         });
     }
 
-    public boolean shouldDisableOnDisconnect() {
+    public boolean shouldDisableOnCloseGame() {
         return false;
     }
 

@@ -28,7 +28,7 @@ import org.lwjgl.input.Keyboard;
 public final class HephFreecam extends Hack {
 
     @Override
-    public boolean shouldDisableOnDisconnect() {
+    public boolean shouldDisableOnCloseGame() {
         return true;
     }
 

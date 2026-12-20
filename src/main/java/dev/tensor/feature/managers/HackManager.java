@@ -182,7 +182,7 @@ public final class HackManager implements Manager {
     @Override
     public void onSave(TensorLogger LOGGER) {
         this.getHacks().forEach(hack -> {
-            if (hack.shouldDisableOnDisconnect() && hack.isEnabled()) {
+            if (hack.shouldDisableOnCloseGame() && hack.isEnabled()) {
                 hack.toggle();
             }
 

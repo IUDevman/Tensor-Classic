@@ -19,7 +19,7 @@ import java.awt.*;
 public final class HUDEditor extends Hack {
 
     @Override
-    public boolean shouldDisableOnDisconnect() {
+    public boolean shouldDisableOnCloseGame() {
         return true;
     }
 

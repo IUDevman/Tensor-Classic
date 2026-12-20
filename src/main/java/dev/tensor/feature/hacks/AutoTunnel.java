@@ -35,13 +35,22 @@ public final class AutoTunnel extends Render3DHack {
     }
 
     @Override
-    public boolean shouldDisableOnDisconnect() {
-        return this.disableOnDisconnect.getValue();
+    public boolean shouldDisableOnCloseGame() {
+        return true;
     }
 
     @Override
     public boolean shouldDisableOnDeath() {
         return true;
+    }
+
+    @Override
+    public boolean shouldDisableOnWorldChange() {
+        if (this.getWorld() != null) {
+            return true;
+        }
+
+        return this.disableOnDisconnect.getValue();
     }
 
     public final BooleanSetting disableOnDisconnect = new BooleanSetting("Disable on Disconnect", false, "Enable to disable this hack if you disconnect from the server.");

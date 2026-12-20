@@ -18,7 +18,7 @@ import net.minecraft.src.ItemStack;
 public final class FakePlayer extends Hack {
 
     @Override
-    public boolean shouldDisableOnDisconnect() {
+    public boolean shouldDisableOnCloseGame() {
         return true;
     }
 

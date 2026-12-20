@@ -18,6 +18,11 @@ public final class AutoWalk extends Hack {
         return this.toggleOnDeath.getValue();
     }
 
+    @Override
+    public boolean shouldDisableOnCloseGame() {
+        return true;
+    }
+
     public final BooleanSetting toggleOnDeath = new BooleanSetting("Toggle On Death", true, "Disables the hack on death.");
     public final BooleanSetting pauseForAutoTunnel = new BooleanSetting("Pause for AutoTunnel", true, "Enable to stop this hack from walking when AutoTunnel is enabled.");
 
