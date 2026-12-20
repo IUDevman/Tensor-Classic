@@ -33,6 +33,7 @@
     "EntityPlayerSPMixin",
     "EntityRendererMixin",
     "GuiChatMixin",
+    "GuiConnectFailedMixin",
     "GuiConnectingMixin",
     "GuiIngameMixin",
     "GuiMainMenuMixin",

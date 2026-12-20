@@ -4,7 +4,6 @@ import dev.tensor.backend.MixinPriority;
 import dev.tensor.backend.events.EventCache;
 import dev.tensor.backend.events.constant.CloseInventoryEvent;
 import dev.tensor.backend.events.variable.*;
-import dev.tensor.misc.helpers.extensions.TensorGuiConnectFailed;
 import dev.tensor.misc.imp.Globals;
 import net.minecraft.src.*;
 import org.spongepowered.asm.mixin.Mixin;
@@ -23,13 +22,10 @@ import java.net.URL;
  */
 
 @Mixin(value = NetClientHandler.class, priority = MixinPriority.VALUE)
-public abstract class NetClientHandlerMixin implements Globals {
+public final class NetClientHandlerMixin implements Globals {
 
     @Shadow
     private NetworkManager netManager;
-
-    @Shadow
-    private boolean disconnected;
 
     @Inject(method = "addToSendQueue", at = @At("HEAD"), cancellable = true)
     public void tensor_onAddToSendQueue(Packet packetToSend, CallbackInfo ci) {
@@ -156,37 +152,6 @@ public abstract class NetClientHandlerMixin implements Globals {
                 ci.cancel();
             }
         });
-    }
-
-    @Inject(method = "handleKickDisconnect", at = @At("HEAD"), cancellable = true)
-    public void tensor_onHandleKickDisconnect(Packet255KickDisconnect packet, CallbackInfo ci) {
-        if (this.failsNullCheck() || packet == null) {
-            return;
-        }
-
-        if (this.isAutoReconnectEnabled()) {
-            this.netManager.networkShutdown("disconnect.kicked");
-            this.disconnected = true;
-            this.getMinecraft().changeWorld1(null);
-            this.getMinecraft().displayGuiScreen(new TensorGuiConnectFailed("disconnect.disconnected", "disconnect.genericReason", packet.reason));
-
-            ci.cancel();
-        }
-    }
-
-    @Inject(method = "handleErrorMessage", at = @At("HEAD"), cancellable = true)
-    public void tensor_onHandleErrorMessage(String error, Object[] details, CallbackInfo ci) {
-        if (this.failsNullCheck() || this.disconnected) {
-            return;
-        }
-
-        if (this.isAutoReconnectEnabled()) {
-            this.disconnected = true;
-            this.getMinecraft().changeWorld1(null);
-            this.getMinecraft().displayGuiScreen(new TensorGuiConnectFailed("disconnect.lost", error, details));
-
-            ci.cancel();
-        }
     }
 
     //Adapted from @author tweska 2023; MIT LICENSE; https://github.com/tweska/BetaFix/blob/master/LICENSE
