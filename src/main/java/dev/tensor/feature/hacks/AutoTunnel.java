@@ -47,7 +47,7 @@ public final class AutoTunnel extends Render3DHack {
     public final BooleanSetting disableOnDisconnect = new BooleanSetting("Disable on Disconnect", false, "Enable to disable this hack if you disconnect from the server.");
     public final BooleanSetting walk = new BooleanSetting("Walk", true, "Enable to automatically walk forward while building tunnel.");
     public final BooleanSetting safeWalk = new BooleanSetting("Safe Walk", true, "Prevents the player from falling off of ledges. Is useful if you run out of blocks.");
-    public final BooleanSetting hoverPortals = new BooleanSetting("Hover Portals", false, "Enable to hover over portals that are below your feet while tunneling. Fixes a very edge-case.");
+    public final BooleanSetting hoverPortals = new BooleanSetting("Hover Portals", true, "Enable to hover over portals that are below your feet while tunneling. Fixes a very edge-case.");
     public final BooleanSetting placeBlocks = new BooleanSetting("Place Blocks", true, "Enable to place blocks down at your feet.");
     public final BooleanSetting lockYaw = new BooleanSetting("Lock Yaw", true, "Enable to lock your yaw rotation to a defined position.");
     public final EnumSetting yawMode = new EnumSetting("Yaw Mode", YawMode.Cardinal_45, new String[]{
