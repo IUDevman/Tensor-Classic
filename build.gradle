@@ -31,6 +31,7 @@ repositories {
     maven {
         url = "https://github.com/FreeCliff/maven/raw/master"
     }
+    mavenCentral()
 }
 
 dependencies {
@@ -50,6 +51,9 @@ dependencies {
 
     implementation "com.deepl.api:deepl-java:1.17.0"
     shadow "com.deepl.api:deepl-java:1.17.0"
+
+    implementation "com.github.pemistahl:lingua:1.2.2"
+    shadow "com.github.pemistahl:lingua:1.2.2"
 }
 
 processResources {

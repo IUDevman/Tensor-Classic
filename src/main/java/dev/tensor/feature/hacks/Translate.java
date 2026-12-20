@@ -1,14 +1,24 @@
 package dev.tensor.feature.hacks;
 
+import com.github.pemistahl.lingua.api.Language;
+import com.github.pemistahl.lingua.api.LanguageDetector;
+import com.github.pemistahl.lingua.api.LanguageDetectorBuilder;
 import dev.tensor.backend.events.variable.ChatSentEvent;
+import dev.tensor.backend.events.variable.PacketChatReceivedEvent;
 import dev.tensor.feature.managers.DeepLManager;
 import dev.tensor.misc.event.EventAction;
 import dev.tensor.misc.event.imp.EventPriority;
 import dev.tensor.misc.gui.TensorGUI;
+import dev.tensor.misc.helpers.text.ChatColor;
+import dev.tensor.misc.helpers.text.ColoredTranslateText;
 import dev.tensor.misc.imp.hack.Category;
 import dev.tensor.misc.imp.hack.Hack;
+import dev.tensor.misc.imp.setting.settings.BooleanSetting;
 import dev.tensor.misc.imp.setting.settings.EncryptedStringSetting;
 import dev.tensor.misc.imp.setting.settings.EnumSetting;
+
+import java.util.ArrayList;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * @author Hoosiers
@@ -35,12 +45,111 @@ public final class Translate extends Hack {
             }
         }
     };
-    public final EnumSetting language = new EnumSetting("Language", DeepLManager.Language.Spanish, new String[]{
+    public final BooleanSetting send = new BooleanSetting("Translate Sent", false, "Enable to apply a specified translation to sent messages.");
+    public final EnumSetting languageSent = new EnumSetting("Language To Send", DeepLManager.Language.Spanish, new String[]{
             "Select what language you want your messages translated to."
     });
+    public final BooleanSetting received = new BooleanSetting("Translate Received", false, "Enable to apply a specified translation to received messages. Expect high billed characters");
+    public final EnumSetting languageReceived = new EnumSetting("Language To Receive", DeepLManager.Language.English, new String[]{
+            "Select what language you want received messages to be translated to."
+    });
+    public final EnumSetting receivedColor = new EnumSetting("Received Color", ChatColor.LIGHT_GRAY, new String[]{
+            "This sets the text color for received translated messages."
+    });
+
+    private LanguageDetector detector = null;
+
+    private final CopyOnWriteArrayList<String> queuedReceivedMessages = new CopyOnWriteArrayList<>();
+
+    private String currentSender = null;
+    private boolean currentIsOwn = false;
+
+    @Override
+    public void onEnable(boolean isNull) {
+        if (this.detector == null) {
+            this.detector = LanguageDetectorBuilder.fromLanguages(Language.BULGARIAN, Language.CZECH, Language.DANISH, Language.DUTCH, Language.ENGLISH, Language.ESTONIAN, Language.FINNISH, Language.FRENCH, Language.GERMAN, Language.GREEK, Language.INDONESIAN, Language.ITALIAN, Language.POLISH, Language.PORTUGUESE, Language.RUSSIAN, Language.SPANISH, Language.TURKISH, Language.UKRAINIAN, Language.VIETNAMESE).build();
+        }
+
+        this.queuedReceivedMessages.clear();
+
+        this.currentSender = null;
+        this.currentIsOwn = false;
+    }
+
+    @Override
+    public void onClientTick() {
+        if (!this.hasAPICode()) {
+            return;
+        }
+
+        if (this.queuedReceivedMessages.isEmpty()) {
+            return;
+        }
+
+        if (this.detector == null) {
+            this.detector = LanguageDetectorBuilder.fromLanguages(Language.BULGARIAN, Language.CZECH, Language.DANISH, Language.DUTCH, Language.ENGLISH, Language.ESTONIAN, Language.FINNISH, Language.FRENCH, Language.GERMAN, Language.GREEK, Language.INDONESIAN, Language.ITALIAN, Language.POLISH, Language.PORTUGUESE, Language.RUSSIAN, Language.SPANISH, Language.TURKISH, Language.UKRAINIAN, Language.VIETNAMESE).build();
+        }
+
+        ArrayList<String> merged = new ArrayList<>();
+        StringBuilder current = null;
+
+        for (String raw : this.queuedReceivedMessages) {
+            String clean = raw.replaceAll("§.", "");
+
+            if (clean.startsWith("<")) {
+                if (current != null) {
+                    merged.add(current.toString());
+                }
+
+                current = new StringBuilder(raw);
+
+            } else if (current != null) {
+                current.append(raw);
+
+            } else {
+                merged.add(raw);
+            }
+        }
+
+        if (current != null) {
+            merged.add(current.toString());
+        }
+
+        this.queuedReceivedMessages.clear();
+
+        for (String string : merged) {
+            Language ofMessage = this.detector.detectLanguageOf(string.replaceAll("§.", ""));
+            DeepLManager.Language convertedLanguage = this.convertLanguage(ofMessage);
+
+            if (convertedLanguage == null || this.languageReceived.getValue().equals(convertedLanguage)) {
+                this.handleMessage(string);
+                continue;
+            }
+
+            int firstSep = string.indexOf('>');
+
+            if (firstSep == -1) {
+                this.handleMessage(string);
+                continue;
+            }
+
+            String name = string.substring(0, firstSep + 1);
+            String toTranslate = string.substring(firstSep + 2);
+
+            this.getDeepLManager().addMessageToReceiveQueue(new ColoredTranslateText(string, name, toTranslate, ((ChatColor) this.receivedColor.getValue()).text()), (DeepLManager.Language) this.languageReceived.getValue());
+        }
+    }
 
     @SuppressWarnings("unused")
     private final EventAction<ChatSentEvent> chatSentEventAction = this.addHackEventAction(new EventAction<>(ChatSentEvent.class, EventPriority.High, event -> {
+        if (!this.hasAPICode()) {
+            return;
+        }
+
+        if (!this.send.getValue()) {
+            return;
+        }
+
         if (event.isEncrypted) {
             return;
         }
@@ -60,8 +169,124 @@ public final class Translate extends Hack {
             return;
         }
 
-        this.getDeepLManager().addMessageToQueue(event.ARGS, (DeepLManager.Language) this.language.getValue());
+        this.getDeepLManager().addMessageToSendQueue(event.ARGS, (DeepLManager.Language) this.languageSent.getValue());
 
         event.cancel();
     }));
+
+    @SuppressWarnings("unused")
+    private final EventAction<PacketChatReceivedEvent> packetChatReceivedEventAction = this.addHackEventAction(new EventAction<>(PacketChatReceivedEvent.class, EventPriority.Highest, event -> {
+        if (!this.hasAPICode()) {
+            return;
+        }
+
+        if (!this.received.getValue()) {
+            return;
+        }
+
+        if (event.message == null || event.message.isEmpty() || event.message.equalsIgnoreCase(" ") || event.message.startsWith("/")) {
+            return;
+        }
+
+        if (event.message.contains("§")) {
+            this.currentSender = null;
+            this.currentIsOwn = false;
+            return;
+        }
+
+        if (event.message.contains("¿tc")) {
+            this.currentSender = null;
+            this.currentIsOwn = false;
+            return;
+        }
+
+        if (event.message.startsWith("<")) {
+            int end = event.message.indexOf('>');
+
+            if (end > 1) {
+                String sender = event.message.substring(1, end);
+
+                this.currentSender = sender;
+                this.currentIsOwn = sender.equals(this.getPlayer().username);
+
+                if (this.currentIsOwn) {
+                    return;
+                }
+
+                this.queuedReceivedMessages.add(event.message);
+                event.cancel();
+
+                return;
+            }
+        }
+
+        if (this.currentSender != null && !this.currentIsOwn) {
+            this.queuedReceivedMessages.add(event.message);
+            event.cancel();
+        }
+    }));
+
+    private DeepLManager.Language convertLanguage(Language toConvert) {
+        switch (toConvert) {
+            case BULGARIAN:
+                return DeepLManager.Language.Bulgarian;
+            case CZECH:
+                return DeepLManager.Language.Czech;
+            case DANISH:
+                return DeepLManager.Language.Danish;
+            case DUTCH:
+                return DeepLManager.Language.Dutch;
+            case ENGLISH:
+                return DeepLManager.Language.English;
+            case ESTONIAN:
+                return DeepLManager.Language.Estonian;
+            case FINNISH:
+                return DeepLManager.Language.Finnish;
+            case FRENCH:
+                return DeepLManager.Language.French;
+            case GERMAN:
+                return DeepLManager.Language.German;
+            case GREEK:
+                return DeepLManager.Language.Greek;
+            case INDONESIAN:
+                return DeepLManager.Language.Indonesian;
+            case ITALIAN:
+                return DeepLManager.Language.Italian;
+            case POLISH:
+                return DeepLManager.Language.Polish;
+            case PORTUGUESE:
+                return DeepLManager.Language.Portuguese;
+            case RUSSIAN:
+                return DeepLManager.Language.Russian;
+            case SPANISH:
+                return DeepLManager.Language.Spanish;
+            case TURKISH:
+                return DeepLManager.Language.Turkish;
+            case UKRAINIAN:
+                return DeepLManager.Language.Ukrainian;
+            case VIETNAMESE:
+                return DeepLManager.Language.Vietnamese;
+            default:
+                return null;
+        }
+    }
+
+    private boolean hasAPICode() {
+        return !this.deepL_API_Code.getValue().equalsIgnoreCase(this.deepL_API_Code.getDefaultValue());
+    }
+
+    public void handleSendingMessages(ColoredTranslateText original, String translated) {
+        this.handleMessage(original.name + " " + original.color + translated);
+    }
+
+    private void handleMessage(String message) {
+        ChatTimestamp chatTimestamp = this.getHackManager().getHack(ChatTimestamp.class);
+
+        if (chatTimestamp != null && chatTimestamp.isEnabled()) {
+            chatTimestamp.handleCustomMessages(message);
+
+        } else {
+            this.sendMessageWithLinesColor(message);
+        }
+    }
 }
