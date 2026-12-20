@@ -268,14 +268,17 @@ public abstract class Hack implements Globals {
         });
     }
 
+    //Toggles hack when the game is fully closed
     public boolean shouldDisableOnCloseGame() {
         return false;
     }
 
+    //Toggles hack when player dies
     public boolean shouldDisableOnDeath() {
         return false;
     }
 
+    //Toggles the hack when going through portals or relogging
     public boolean shouldDisableOnWorldChange() {
         return false;
     }
