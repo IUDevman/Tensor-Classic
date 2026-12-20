@@ -36,7 +36,7 @@ public final class AutoTunnel extends Render3DHack {
 
     @Override
     public boolean shouldDisableOnDisconnect() {
-        return true;
+        return this.disableOnDisconnect.getValue();
     }
 
     @Override
@@ -44,11 +44,7 @@ public final class AutoTunnel extends Render3DHack {
         return true;
     }
 
-    @Override
-    public boolean shouldDisableOnWorldChange() {
-        return true;
-    }
-
+    public final BooleanSetting disableOnDisconnect = new BooleanSetting("Disable on Disconnect", false, "Enable to disable this hack if you disconnect from the server.");
     public final BooleanSetting walk = new BooleanSetting("Walk", true, "Enable to automatically walk forward while building tunnel.");
     public final BooleanSetting safeWalk = new BooleanSetting("Safe Walk", true, "Prevents the player from falling off of ledges. Is useful if you run out of blocks.");
     public final BooleanSetting placeBlocks = new BooleanSetting("Place Blocks", true, "Enable to place blocks down at your feet.");
