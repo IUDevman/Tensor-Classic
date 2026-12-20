@@ -5,6 +5,7 @@ import com.deepl.api.DeepLException;
 import com.deepl.api.TextResult;
 import dev.tensor.feature.hacks.Translate;
 import dev.tensor.misc.helpers.TensorLogger;
+import dev.tensor.misc.helpers.text.Translit;
 import dev.tensor.misc.imp.manager.Manager;
 import dev.tensor.misc.imp.manager.PostLoadOrder;
 import net.minecraft.src.ChatAllowedCharacters;
@@ -69,8 +70,16 @@ public final class DeepLManager implements Manager {
                             if (translated != null && !translated.isEmpty() && !translated.contains("®")) {
                                 String scrubbed = translated;
 
-                                for (int i = 0; i < translated.length(); i++) {
-                                    String c = String.valueOf(translated.charAt(i));
+                                System.out.println(scrubbed);
+
+                                if (firstEntry.getValue().equalsIgnoreCase(Language.Russian.getCode())) {
+                                    scrubbed = Language.Russian.passTranslit(scrubbed);
+                                }
+
+                                System.out.println(scrubbed);
+
+                                for (int i = 0; i < scrubbed.length(); i++) {
+                                    String c = String.valueOf(scrubbed.charAt(i));
 
                                     if (!ChatAllowedCharacters.allowedCharacters.contains(c)) {
                                         scrubbed = scrubbed.replace(c, "X");
@@ -218,37 +227,52 @@ public final class DeepLManager implements Manager {
     //Some of these are supported by DeepL but not by minecraft chat... May work for future game versions.
     public enum Language {
         //Arabic("ar"),
-        Bulgarian("bg"),
+        Bulgarian("bg", false),
         //Chinese("zh"),
-        Czech("cs"),
-        Danish("da"),
-        Dutch("n1"),
-        English("en"),
-        Estonian("et"),
-        Finnish("fi"),
-        French("fr"),
-        German("de"),
+        Czech("cs", false),
+        Danish("da", false),
+        Dutch("n1", false),
+        English("en", false),
+        Estonian("et", false),
+        Finnish("fi", false),
+        French("fr", false),
+        German("de", false),
         //Greek("el"), /* Sorry Cyber */
         //Indonesian("id"),
-        Italian("it"),
+        Italian("it", false),
         //Japanese("ja"),
         //Korean("ko"),
-        Polish("pl"),
-        Portuguese("pt"),
-        //Russian("ru"),
-        Spanish("es"),
-        Turkish("tr");
+        Polish("pl", false),
+        Portuguese("pt", false),
+        Russian("ru", true),
+        Spanish("es", false),
+        Turkish("tr", false);
         //Ukrainian("uk"),
         //Vietnamese("vi");
 
         private final String code;
 
-        Language(String code) {
+        private final boolean needsTranslit;
+
+        Language(String code, boolean needsTranslit) {
             this.code = code;
+            this.needsTranslit = needsTranslit;
         }
 
         public String getCode() {
             return this.code;
+        }
+
+        public boolean needsTranslit() {
+            return this.needsTranslit;
+        }
+
+        public String passTranslit(String input) {
+            if (!this.needsTranslit()) {
+                return input;
+            }
+
+            return Translit.russianToTranslit(input);
         }
     }
 }
