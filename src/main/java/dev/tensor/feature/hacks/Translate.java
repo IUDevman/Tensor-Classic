@@ -10,7 +10,7 @@ import dev.tensor.misc.event.EventAction;
 import dev.tensor.misc.event.imp.EventPriority;
 import dev.tensor.misc.gui.TensorGUI;
 import dev.tensor.misc.helpers.text.ChatColor;
-import dev.tensor.misc.helpers.text.ColoredText;
+import dev.tensor.misc.helpers.text.ColoredTranslateText;
 import dev.tensor.misc.imp.hack.Category;
 import dev.tensor.misc.imp.hack.Hack;
 import dev.tensor.misc.imp.setting.settings.BooleanSetting;
@@ -85,17 +85,19 @@ public final class Translate extends Hack {
             this.detector = LanguageDetectorBuilder.fromLanguages(Language.BULGARIAN, Language.CZECH, Language.DANISH, Language.DUTCH, Language.ENGLISH, Language.ESTONIAN, Language.FINNISH, Language.FRENCH, Language.GERMAN, Language.GREEK, Language.INDONESIAN, Language.ITALIAN, Language.POLISH, Language.PORTUGUESE, Language.RUSSIAN, Language.SPANISH, Language.TURKISH, Language.UKRAINIAN, Language.VIETNAMESE).build();
         }
 
-        //todo: Figure out nice looking way for messages to look
-        //todo: Fix chat timestamps
+        //todo: make this merge split messages I forgot
         this.queuedReceivedMessages.forEach(string -> {
             Language ofMessage = this.detector.detectLanguageOf(string);
             DeepLManager.Language convertedLanguage = this.convertLanguage(ofMessage);
 
             if (convertedLanguage == null || this.languageReceived.getValue().equals(convertedLanguage)) {
-                this.sendMessageWithLinesColor(string);
+                this.sendMessageWithLinesColor(string); //todo here
             }
 
-            this.getDeepLManager().addMessageToReceiveQueue(new ColoredText(string, ((ChatColor) this.receivedColor.getValue()).text()), (DeepLManager.Language) this.languageReceived.getValue());
+            String name = string.substring(0, string.indexOf(">") + 1);
+            String toTranslate = string.substring(name.length() + 2);
+
+            this.getDeepLManager().addMessageToReceiveQueue(new ColoredTranslateText(string, name, toTranslate, ((ChatColor) this.receivedColor.getValue()).text()), (DeepLManager.Language) this.languageReceived.getValue());
 
         });
 
@@ -217,5 +219,10 @@ public final class Translate extends Hack {
             default:
                 return null;
         }
+    }
+
+    //todo: Fix chat timestamps
+    public void handleSendingMessages(ColoredTranslateText original, String translated) {
+        this.sendMessageWithLinesColor(original.name + " " + original.color + translated);
     }
 }

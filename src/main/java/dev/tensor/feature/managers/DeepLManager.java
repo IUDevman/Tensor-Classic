@@ -5,7 +5,7 @@ import com.deepl.api.DeepLException;
 import com.deepl.api.TextResult;
 import dev.tensor.feature.hacks.Translate;
 import dev.tensor.misc.helpers.TensorLogger;
-import dev.tensor.misc.helpers.text.ColoredText;
+import dev.tensor.misc.helpers.text.ColoredTranslateText;
 import dev.tensor.misc.helpers.text.Translit;
 import dev.tensor.misc.imp.manager.Manager;
 import dev.tensor.misc.imp.manager.PostLoadOrder;
@@ -35,7 +35,7 @@ public final class DeepLManager implements Manager {
      */
     private final ConcurrentHashMap<String, ConcurrentHashMap<String, String>> BIG_LANGUAGE_MAP = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, String> MESSAGE_QUEUE = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<ColoredText, String> RECEIVED_QUEUE = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<ColoredTranslateText, String> RECEIVED_QUEUE = new ConcurrentHashMap<>();
     private final AtomicInteger billedCharacters = new AtomicInteger(0);
 
     private Translate translate;
@@ -114,10 +114,10 @@ public final class DeepLManager implements Manager {
 
                 if (!this.RECEIVED_QUEUE.isEmpty()) {
                     if (!this.failsNullCheck() && this.isMultiplayer()) {
-                        Map.Entry<ColoredText, String> firstEntry = this.RECEIVED_QUEUE.entrySet().iterator().next();
+                        Map.Entry<ColoredTranslateText, String> firstEntry = this.RECEIVED_QUEUE.entrySet().iterator().next();
 
                         if (firstEntry != null) {
-                            String translated = this.getDeepLManager().translate(firstEntry.getKey().text, firstEntry.getValue());
+                            String translated = this.getDeepLManager().translate(firstEntry.getKey().toTranslate, firstEntry.getValue());
 
                             if (translated != null && !translated.isEmpty() && !translated.contains("®")) {
                                 String scrubbed = translated;
@@ -149,7 +149,11 @@ public final class DeepLManager implements Manager {
                                     scrubbed = scrubbed.substring(0, 99);
                                 }
 
-                                this.sendMessageWithLinesColor(firstEntry.getKey().color + scrubbed);
+                                Translate translate1 = this.getHackManager().getHack(Translate.class);
+
+                                if (translate1 != null && translate1.isEnabled()) {
+                                    translate1.handleSendingMessages(firstEntry.getKey(), scrubbed);
+                                }
                             }
 
                             this.RECEIVED_QUEUE.remove(firstEntry.getKey());
@@ -274,11 +278,13 @@ public final class DeepLManager implements Manager {
 
         } catch (DeepLException ignored) {
             this.MESSAGE_QUEUE.clear();
+            this.RECEIVED_QUEUE.clear();
             this.getTensorLogger().log("Failed to translate text due to exception with DeepL API!", TensorLogger.Level.WARN);
             return "®Failed to translate text! Error with DeepL API.";
 
         } catch (InterruptedException ignored) {
             this.MESSAGE_QUEUE.clear();
+            this.RECEIVED_QUEUE.clear();
             this.getTensorLogger().log("Failed to translate text due to unknown exception!", TensorLogger.Level.WARN);
             return "®Failed to translate text! Unknown exception.";
         }
@@ -288,7 +294,7 @@ public final class DeepLManager implements Manager {
         this.MESSAGE_QUEUE.put(message, languageToTranslateTo.getCode());
     }
 
-    public void addMessageToReceiveQueue(ColoredText message, Language languageToTranslateTo) {
+    public void addMessageToReceiveQueue(ColoredTranslateText message, Language languageToTranslateTo) {
         this.RECEIVED_QUEUE.put(message, languageToTranslateTo.getCode());
     }
 
