@@ -72,7 +72,18 @@ public final class DeepLManager implements Manager {
 
                                 if (firstEntry.getValue().equalsIgnoreCase(Language.Russian.getCode())) {
                                     scrubbed = Language.Russian.passTranslit(scrubbed);
+
+                                } else if (firstEntry.getValue().equalsIgnoreCase(Language.Greek.getCode())) {
+                                    scrubbed = Language.Greek.passTranslit(scrubbed);
+
+                                } else if (firstEntry.getValue().equalsIgnoreCase(Language.Bulgarian.getCode())) {
+                                    scrubbed = Language.Bulgarian.passTranslit(scrubbed);
+
+                                } else if (firstEntry.getValue().equalsIgnoreCase(Language.Ukrainian.getCode())) {
+                                    scrubbed = Language.Ukrainian.passTranslit(scrubbed);
                                 }
+
+                                scrubbed = Translit.postTranslit(scrubbed);
 
                                 for (int i = 0; i < scrubbed.length(); i++) {
                                     String c = String.valueOf(scrubbed.charAt(i));
@@ -207,10 +218,12 @@ public final class DeepLManager implements Manager {
             return result.getText();
 
         } catch (DeepLException ignored) {
+            this.MESSAGE_QUEUE.clear();
             this.getTensorLogger().log("Failed to translate text due to exception with DeepL API!", TensorLogger.Level.WARN);
             return "®Failed to translate text! Error with DeepL API.";
 
         } catch (InterruptedException ignored) {
+            this.MESSAGE_QUEUE.clear();
             this.getTensorLogger().log("Failed to translate text due to unknown exception!", TensorLogger.Level.WARN);
             return "®Failed to translate text! Unknown exception.";
         }
@@ -220,31 +233,26 @@ public final class DeepLManager implements Manager {
         this.MESSAGE_QUEUE.put(message, languageToTranslateTo.getCode());
     }
 
-    //Some of these are supported by DeepL but not by minecraft chat... May work for future game versions.
     public enum Language {
-        //Arabic("ar"),
-        Bulgarian("bg", false),
-        //Chinese("zh"),
+        Bulgarian("bg", true),
         Czech("cs", false),
         Danish("da", false),
-        Dutch("n1", false),
-        English("en", false),
+        Dutch("nl", false),
+        English("en-US", false),
         Estonian("et", false),
         Finnish("fi", false),
         French("fr", false),
         German("de", false),
-        //Greek("el"), /* Sorry Cyber */
-        //Indonesian("id"),
+        Greek("el", true), /* Sorry Cyber */
+        Indonesian("id", false),
         Italian("it", false),
-        //Japanese("ja"),
-        //Korean("ko"),
         Polish("pl", false),
         Portuguese("pt", false),
         Russian("ru", true),
         Spanish("es", false),
-        Turkish("tr", false);
-        //Ukrainian("uk"),
-        //Vietnamese("vi");
+        Turkish("tr", false),
+        Ukrainian("uk", true),
+        Vietnamese("vi", false);
 
         private final String code;
 
@@ -268,7 +276,21 @@ public final class DeepLManager implements Manager {
                 return input;
             }
 
-            return Translit.russianToTranslit(input);
+            if (this == Language.Bulgarian) {
+                return Translit.bulgarianToTranslit(input);
+
+            } else if (this == Language.Greek) {
+                return Translit.greekToTranslit(input);
+
+            } else if (this == Language.Russian) {
+                return Translit.russianToTranslit(input);
+
+            } else if (this == Language.Ukrainian) {
+                return Translit.ukrainianToTranslit(input);
+
+            } else {
+                return input;
+            }
         }
     }
 }
