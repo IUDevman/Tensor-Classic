@@ -194,6 +194,12 @@ public final class Translate extends Hack {
             return;
         }
 
+        if (event.message.contains("¿tc")) {
+            this.currentSender = null;
+            this.currentIsOwn = false;
+            return;
+        }
+
         if (event.message.startsWith("<")) {
             int end = event.message.indexOf('>');
 
