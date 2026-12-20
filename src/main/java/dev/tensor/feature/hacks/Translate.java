@@ -95,7 +95,8 @@ public final class Translate extends Hack {
             DeepLManager.Language convertedLanguage = this.convertLanguage(ofMessage);
 
             if (convertedLanguage == null || this.languageReceived.getValue().equals(convertedLanguage)) {
-                this.handleUnknownMessage(string);
+                this.handleMessage(string);
+                return;
             }
 
             String name = string.substring(0, string.indexOf(">") + 1);
@@ -237,13 +238,18 @@ public final class Translate extends Hack {
         return !this.deepL_API_Code.getValue().equalsIgnoreCase(this.deepL_API_Code.getDefaultValue());
     }
 
-    //todo: Fix chat timestamps
     public void handleSendingMessages(ColoredTranslateText original, String translated) {
-        this.sendMessageWithLinesColor(original.name + " " + original.color + translated);
+        this.handleMessage(original.name + " " + original.color + translated);
     }
 
-    //todo: Fix chat timestamps
-    public void handleUnknownMessage(String original) {
-        this.sendMessageWithLinesColor(original);
+    private void handleMessage(String message) {
+        ChatTimestamp chatTimestamp = this.getHackManager().getHack(ChatTimestamp.class);
+
+        if (chatTimestamp != null && chatTimestamp.isEnabled()) {
+            chatTimestamp.handleCustomMessages(message);
+
+        } else {
+            this.sendMessageWithLinesColor(message);
+        }
     }
 }
