@@ -443,6 +443,7 @@ public final class AutoTunnel extends Render3DHack {
         this.prevBlocksMinedVanilla.clear();
         this.blocksToPlace.clear();
         this.problemPortals.clear();
+        this.blocksToPlace.clear();
 
         this.activeThreads.forEach(Thread::interrupt);
         this.activeThreads.clear();
