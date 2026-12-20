@@ -70,13 +70,9 @@ public final class DeepLManager implements Manager {
                             if (translated != null && !translated.isEmpty() && !translated.contains("®")) {
                                 String scrubbed = translated;
 
-                                System.out.println(scrubbed);
-
                                 if (firstEntry.getValue().equalsIgnoreCase(Language.Russian.getCode())) {
                                     scrubbed = Language.Russian.passTranslit(scrubbed);
                                 }
-
-                                System.out.println(scrubbed);
 
                                 for (int i = 0; i < scrubbed.length(); i++) {
                                     String c = String.valueOf(scrubbed.charAt(i));
