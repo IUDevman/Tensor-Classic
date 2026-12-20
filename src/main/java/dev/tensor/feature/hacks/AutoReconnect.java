@@ -73,7 +73,7 @@ public final class AutoReconnect extends Hack implements Render2D {
     }
 
     public void drawScreen(int width, int height) {
-        this.drawCenteredString(TensorClassic.MOD_NAME + ": Time until restart is [" + this.secondsRemaining + "s]!", width / 2, (height / 2) - 70, this.textColor.getValueRainbow().getRGB());
+        this.drawCenteredString(TensorClassic.MOD_NAME + ": Time until relog is [" + this.secondsRemaining + "s]!", width / 2, (height / 2) - 70, this.textColor.getValueRainbow().getRGB());
     }
 
     private void cleanUp() {
