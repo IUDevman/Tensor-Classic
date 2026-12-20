@@ -58,7 +58,7 @@ public final class Translate extends Hack {
 
     private LanguageDetector detector = null;
 
-    private final CopyOnWriteArrayList<String> queuedRecievedMessages = new CopyOnWriteArrayList<>();
+    private final CopyOnWriteArrayList<String> queuedReceivedMessages = new CopyOnWriteArrayList<>();
 
     private String currentSender = null;
     private boolean currentIsOwn = false;
@@ -69,7 +69,7 @@ public final class Translate extends Hack {
             this.detector = LanguageDetectorBuilder.fromLanguages(Language.BULGARIAN, Language.CZECH, Language.DANISH, Language.DUTCH, Language.ENGLISH, Language.ESTONIAN, Language.FINNISH, Language.FRENCH, Language.GERMAN, Language.GREEK, Language.INDONESIAN, Language.ITALIAN, Language.POLISH, Language.PORTUGUESE, Language.RUSSIAN, Language.SPANISH, Language.TURKISH, Language.UKRAINIAN, Language.VIETNAMESE).build();
         }
 
-        this.queuedRecievedMessages.clear();
+        this.queuedReceivedMessages.clear();
 
         this.currentSender = null;
         this.currentIsOwn = false;
@@ -77,7 +77,7 @@ public final class Translate extends Hack {
 
     @Override
     public void onClientTick() {
-        if (queuedRecievedMessages.isEmpty()) {
+        if (this.queuedReceivedMessages.isEmpty()) {
             return;
         }
 
@@ -87,7 +87,7 @@ public final class Translate extends Hack {
 
         //todo: Figure out nice looking way for messages to look
         //todo: Fix chat timestamps
-        this.queuedRecievedMessages.forEach(string -> {
+        this.queuedReceivedMessages.forEach(string -> {
             Language ofMessage = this.detector.detectLanguageOf(string);
             DeepLManager.Language convertedLanguage = this.convertLanguage(ofMessage);
 
@@ -99,7 +99,7 @@ public final class Translate extends Hack {
 
         });
 
-        this.queuedRecievedMessages.clear();
+        this.queuedReceivedMessages.clear();
     }
 
     @SuppressWarnings("unused")
@@ -161,7 +161,7 @@ public final class Translate extends Hack {
                     return;
                 }
 
-                this.queuedRecievedMessages.add(event.message);
+                this.queuedReceivedMessages.add(event.message);
                 event.cancel();
 
                 return;
@@ -169,7 +169,7 @@ public final class Translate extends Hack {
         }
 
         if (this.currentSender != null && !this.currentIsOwn) {
-            this.queuedRecievedMessages.add(event.message);
+            this.queuedReceivedMessages.add(event.message);
             event.cancel();
         }
     }));
