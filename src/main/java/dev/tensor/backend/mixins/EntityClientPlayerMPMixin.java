@@ -2,6 +2,7 @@ package dev.tensor.backend.mixins;
 
 import dev.tensor.backend.MixinPriority;
 import dev.tensor.backend.events.EventCache;
+import dev.tensor.backend.events.constant.DropCurrentItemEvent;
 import dev.tensor.backend.events.variable.UpdateClientPlayerActionEvent;
 import dev.tensor.misc.imp.Globals;
 import net.minecraft.src.EntityClientPlayerMP;
@@ -42,6 +43,24 @@ public abstract class EntityClientPlayerMPMixin implements Globals {
                     this.sendInventoryChanged();
                     this.field_9380_bx = 0;
                 }
+                ci.cancel();
+            }
+        });
+    }
+
+    @Inject(method = "dropCurrentItem", at = @At("HEAD"), cancellable = true)
+    public void tensor_onDropCurrentItem(CallbackInfo ci) {
+        if (this.failsNullCheck()) {
+            return;
+        }
+
+        if (!this.shouldCallEvent(DropCurrentItemEvent.class)) {
+            return;
+        }
+
+        EventCache.getCachedEvent(DropCurrentItemEvent.class).call(true, event -> {
+
+            if (event.isCancelled()) {
                 ci.cancel();
             }
         });

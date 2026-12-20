@@ -60,13 +60,13 @@ public final class HackManager implements Manager {
         this.addHack(new AutoEat());
         this.addHack(new AutoGG());
         this.addHack(new AutoLogin());
-        this.addHack(new AutoTunnel());
         this.addHack(new AutoNine());
         this.addHack(new AutoReconnect());
         this.addHack(new AutoRespawn());
         this.addHack(new AutoSign());
         this.addHack(new AutoSword());
         this.addHack(new AutoTool());
+        this.addHack(new AutoTunnel());
         this.addHack(new AutoWalk());
         this.addHack(new BackwardsChat());
         this.addHack(new BlatantFly());
@@ -124,6 +124,7 @@ public final class HackManager implements Manager {
         this.addHack(new NoItemRender());
         this.addHack(new NoOverlay());
         this.addHack(new NoParticles());
+        this.addHack(new NoThrowNine());
         this.addHack(new NoViewBob());
         this.addHack(new NoWeather());
         this.addHack(new Nuker());
