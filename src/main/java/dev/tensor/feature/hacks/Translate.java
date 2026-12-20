@@ -18,7 +18,10 @@ import dev.tensor.misc.imp.setting.settings.EncryptedStringSetting;
 import dev.tensor.misc.imp.setting.settings.EnumSetting;
 
 import java.util.ArrayList;
-import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 /**
  * @author Hoosiers
@@ -59,7 +62,7 @@ public final class Translate extends Hack {
 
     private LanguageDetector detector = null;
 
-    private final CopyOnWriteArrayList<String> queuedReceivedMessages = new CopyOnWriteArrayList<>();
+    private final ConcurrentLinkedQueue<String> queuedReceivedMessages = new ConcurrentLinkedQueue<>();
 
     private String currentSender = null;
     private boolean currentIsOwn = false;
@@ -93,7 +96,8 @@ public final class Translate extends Hack {
         ArrayList<String> merged = new ArrayList<>();
         StringBuilder current = null;
 
-        for (String raw : this.queuedReceivedMessages) {
+        String raw;
+        while ((raw = this.queuedReceivedMessages.poll()) != null) {
             String clean = raw.replaceAll("§.", "");
 
             if (clean.startsWith("<")) {
@@ -213,7 +217,7 @@ public final class Translate extends Hack {
                     return;
                 }
 
-                this.queuedReceivedMessages.add(event.message);
+                this.queuedReceivedMessages.offer(event.message);
                 event.cancel();
 
                 return;
@@ -221,7 +225,7 @@ public final class Translate extends Hack {
         }
 
         if (this.currentSender != null && !this.currentIsOwn) {
-            this.queuedReceivedMessages.add(event.message);
+            this.queuedReceivedMessages.offer(event.message);
             event.cancel();
         }
     }));

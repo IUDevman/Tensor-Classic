@@ -73,6 +73,19 @@ shadowJar {
     from("COPYING.md") {
         rename { "${it}_${project.archivesBaseName}.txt" }
     }
+
+    def tensor_models = ['bg', 'cs', 'da', 'nl', 'en', 'et', 'fi', 'fr', 'de', 'el', 'id', 'it', 'pl', 'pt', 'ru', 'es', 'tr', 'uk', 'vi'] as Set
+
+    exclude { FileTreeElement details ->
+        def path = details.path
+        if (path.startsWith('language-models/')) {
+            def parts = path.split('/')
+            if (parts.length >= 2) {
+                return !tensor_models.contains(parts[1])
+            }
+        }
+        return false
+    }
 }
 
 remapJar {
