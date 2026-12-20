@@ -95,7 +95,7 @@ public final class Translate extends Hack {
             DeepLManager.Language convertedLanguage = this.convertLanguage(ofMessage);
 
             if (convertedLanguage == null || this.languageReceived.getValue().equals(convertedLanguage)) {
-                this.sendMessageWithLinesColor(string); //todo here
+                this.handleUnknownMessage(string);
             }
 
             String name = string.substring(0, string.indexOf(">") + 1);
@@ -240,5 +240,10 @@ public final class Translate extends Hack {
     //todo: Fix chat timestamps
     public void handleSendingMessages(ColoredTranslateText original, String translated) {
         this.sendMessageWithLinesColor(original.name + " " + original.color + translated);
+    }
+
+    //todo: Fix chat timestamps
+    public void handleUnknownMessage(String original) {
+        this.sendMessageWithLinesColor(original);
     }
 }
