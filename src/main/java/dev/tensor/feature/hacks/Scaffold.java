@@ -93,7 +93,9 @@ public final class Scaffold extends Render3DHack {
             }
 
         } else if (this.levitate.getValue() && this.getMinecraft().currentScreen == null && Keyboard.isKeyDown(this.getMinecraft().gameSettings.keyBindJump.keyCode)) {
-            shouldLevitate = true;
+            BoxPos downTwo = new BoxPos(MathHelper.floor_double(playerX), MathHelper.floor_double(playerY) - 3, MathHelper.floor_double(playerZ));
+
+            shouldLevitate = this.getWorld().getBlockId(downTwo.x, downTwo.y, downTwo.z) != 0;
         }
 
         BoxPos coords = new BoxPos(MathHelper.floor_double(playerX), MathHelper.floor_double(playerY) - 2, MathHelper.floor_double(playerZ));

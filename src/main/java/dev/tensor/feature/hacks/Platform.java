@@ -116,7 +116,11 @@ public final class Platform extends Render3DHack {
                 playerZ = freecam.oldZ;
             }
         } else if (this.levitate.getValue() && Keyboard.isKeyDown(this.getMinecraft().gameSettings.keyBindJump.keyCode)) {
-            this.getPlayer().motionY = 0.30D;
+            BoxPos downTwo = new BoxPos(MathHelper.floor_double(playerX), MathHelper.floor_double(playerY) - 3, MathHelper.floor_double(playerZ));
+
+            if (this.getWorld().getBlockId(downTwo.x, downTwo.y, downTwo.z) != 0) {
+                this.getPlayer().motionY = 0.30D;
+            }
         }
 
         ArrayList<BoxPos> blocksToPlaceQueue = this.getBlocksToPlace(playerX, playerY, playerZ);
