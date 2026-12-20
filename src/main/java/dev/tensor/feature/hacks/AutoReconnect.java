@@ -26,8 +26,6 @@ public final class AutoReconnect extends Hack implements Render2D {
     public final IntegerSetting delaySeconds = new IntegerSetting("Delay Seconds", 5, 1, 60, "Seconds", "Time between getting disconnected and logging back in.");
     public final ColorNoAlphaSetting textColor = new ColorNoAlphaSetting("Text Color", Color.YELLOW, "Sets the color of the message in the disconnect screen.");
 
-    private final DecimalFormat timeFormat = new DecimalFormat("#");
-
     private String lastName;
     private int lastPort;
 
@@ -75,9 +73,7 @@ public final class AutoReconnect extends Hack implements Render2D {
     }
 
     public void drawScreen(int width, int height) {
-        String timeRemaining = this.timeFormat.format(this.secondsRemaining);
-
-        this.drawCenteredString(TensorClassic.MOD_NAME + ": Time until restart is [" + timeRemaining + "s]!", width / 2, (height / 2) - 70, this.textColor.getValueRainbow().getRGB());
+        this.drawCenteredString(TensorClassic.MOD_NAME + ": Time until restart is [" + this.secondsRemaining + "s]!", width / 2, (height / 2) - 70, this.textColor.getValueRainbow().getRGB());
     }
 
     private void cleanUp() {
