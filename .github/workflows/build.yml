@@ -3,6 +3,7 @@ on: [push]
 
 permissions:
   contents: write
+  
 jobs:
   build:
     strategy:
@@ -24,14 +25,17 @@ jobs:
         run: chmod +x ./gradlew
       - name: build
         run: ./gradlew build
+      - name: stage artifacts
+        if: ${{ runner.os == 'Linux' && matrix.java == '17' }}
+        run: |
+          mkdir -p staging
+          find build/libs -name '*.jar' ! -name '*-all.jar' -exec cp {} staging/ \;
       - name: capture build artifacts
         if: ${{ runner.os == 'Linux' && matrix.java == '17' }}
         uses: actions/upload-artifact@v4
         with:
           name: Artifacts
-          path: |
-            build/libs/*.jar
-            !build/libs/*-all.jar
+          path: staging/*.jar
           if-no-files-found: error
           retention-days: 7
       - name: create pre-release
@@ -43,7 +47,5 @@ jobs:
           body: Automated pre-release from CI build
           prerelease: true
           draft: false
-          files: |
-            build/libs/*.jar
-            !build/libs/*-all.jar
+          files: staging/*.jar
           fail_on_unmatched_files: true
