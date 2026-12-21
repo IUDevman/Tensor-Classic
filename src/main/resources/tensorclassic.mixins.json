@@ -21,6 +21,7 @@
     "WorldProviderMixin",
     "accessors.ChunkProviderAccessor",
     "accessors.EntityAccessor",
+    "accessors.EntityPigZombieAccessor",
     "accessors.ItemToolAccessor",
     "accessors.NetworkManagerAccessor"
   ],

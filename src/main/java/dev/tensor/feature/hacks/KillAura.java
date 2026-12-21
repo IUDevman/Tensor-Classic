@@ -1,5 +1,6 @@
 package dev.tensor.feature.hacks;
 
+import dev.tensor.backend.mixins.accessors.EntityPigZombieAccessor;
 import dev.tensor.misc.helpers.entity.EntityTypeList;
 import dev.tensor.misc.helpers.entity.FakePlayer;
 import dev.tensor.misc.helpers.rotation.RotationPriority;
@@ -54,6 +55,7 @@ public final class KillAura extends Render3DHack {
             "None® No miscellaneous entities are to be targeted.",
             "Custom® Only types of miscellaneous entities defined in the list setting are targeted."
     });
+    public final BooleanSetting onlyTargetMadPigmen = new BooleanSetting("Ignore Passive Pigmen", true, "Enable to not attack pigmen that are aggro to you.");
     public final EntityTypeListSetting miscCustom = new EntityTypeListSetting("Misc List", new EntityTypeList(EntityTypeList.EMPTY()), new EntityTypeList(EntityTypeList.MISC_KA()), "List of miscellaneous entities to attack.");
     public final BooleanSetting behindWalls = new BooleanSetting("Behind Walls", false, "Prevents attacking entities behind walls, which does not work on NoCheat servers.");
     public final BooleanSetting checkFriendlyFire = new BooleanSetting("Check Friendly Fire", true, "FriendlyFire hack integration to make sure you are not targeting whitelisted entities, despite KillAura settings.");
@@ -223,6 +225,14 @@ public final class KillAura extends Render3DHack {
         Class<? extends Entity> entityClass = entity.getClass();
 
         if (this.hostilesCustom.getFullValue().containsEntity(entityClass)) {
+
+            if (this.onlyTargetMadPigmen.getValue() && entity instanceof EntityPigZombie) {
+                EntityPigZombie pigZombie = (EntityPigZombie) entity;
+
+                if (((EntityPigZombieAccessor) pigZombie).tensor_getAngerLevel() == 0) {
+                    return false;
+                }
+            }
 
             switch ((Attack) this.hostiles.getValue()) {
                 case All:
