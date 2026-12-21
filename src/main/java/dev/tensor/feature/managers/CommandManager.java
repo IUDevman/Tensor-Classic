@@ -50,6 +50,7 @@ public final class CommandManager implements Manager {
         this.addCommand(new TellRaw());
         this.addCommand(new Toggle());
         this.addCommand(new Waypoints());
+        this.addCommand(new WorldTime());
 
         this.postSortCommands();
     }
