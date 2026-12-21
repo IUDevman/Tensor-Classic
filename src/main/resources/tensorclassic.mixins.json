@@ -42,6 +42,7 @@
     "NetClientHandlerMixin",
     "PlayerControllerMPMixin",
     "RenderGlobalMixin",
+    "RenderListMixin",
     "RenderManagerMixin",
     "RenderPlayerMixin",
     "TessellatorMixin",

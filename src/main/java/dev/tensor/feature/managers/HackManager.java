@@ -54,6 +54,7 @@ public final class HackManager implements Manager {
         this.addHack(new Aimbot());
         this.addHack(new AltAccounts());
         this.addHack(new AntiFireball());
+        this.addHack(new AntiJitter());
         this.addHack(new AntiKnockback());
         this.addHack(new Armor());
         this.addHack(new AutoArmor());

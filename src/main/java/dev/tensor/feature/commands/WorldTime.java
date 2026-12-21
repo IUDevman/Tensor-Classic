@@ -3,7 +3,12 @@ package dev.tensor.feature.commands;
 import dev.tensor.misc.helpers.text.ChatColor;
 import dev.tensor.misc.imp.command.SimpleCallableCommand;
 
-public class WorldTime extends SimpleCallableCommand {
+/**
+ * @author Hoosiers
+ * @since 12-20-2026
+ */
+
+public final class WorldTime extends SimpleCallableCommand {
 
     @Override
     public String getName() {
