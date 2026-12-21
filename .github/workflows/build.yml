@@ -29,13 +29,6 @@ jobs:
         run: |
           mkdir -p staging
           find build/libs -name '*.jar' ! -name '*-all.jar' -exec cp {} staging/ \;
-      - name: capture build artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: Artifacts
-          path: staging/*.jar
-          if-no-files-found: error
-          retention-days: 7
       - name: create pre-release
         uses: softprops/action-gh-release@v2
         with:
