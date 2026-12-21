@@ -23,24 +23,30 @@ jobs:
         run: chmod +x ./gradlew
       - name: build
         run: ./gradlew build
+      - name: Read mod version
+        id: version
+        run: VERSION=$(grep '^mod_version' gradle.properties | cut -d'=' -f2 | tr -d ' '); echo "version=$VERSION" >> $GITHUB_OUTPUT
+      - name: Calculate next build number
+        id: buildnum
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: VERSION="${{ steps.version.outputs.version }}"; TAGS=$(gh api "repos/${{ github.repository }}/git/matching-refs/tags/PR-${VERSION}-Build" --jq '.[].ref' 2>/dev/null || true); if [ -z "$TAGS" ]; then NEXT=1; else MAX=$(echo "$TAGS" | sed -n 's/.*Build\([0-9]*\)$/\1/p' | sort -n | tail -1); NEXT=$((MAX + 1)); fi; echo "number=$NEXT" >> $GITHUB_OUTPUT
       - name: set vars
         id: vars
-        run: |
-          echo "short_sha=${GITHUB_SHA::7}" >> $GITHUB_OUTPUT
-          echo "datetime=$(date -u +'%Y-%m-%d %H:%M:%S UTC')" >> $GITHUB_OUTPUT
+        if: github.ref == 'refs/heads/main'
+        run: VERSION="${{ steps.version.outputs.version }}"; NUMBER="${{ steps.buildnum.outputs.number }}"; TAG="PR-${VERSION}-Build${NUMBER}"; echo "tag=$TAG" >> $GITHUB_OUTPUT; echo "datetime=$(date -u +'%Y-%m-%d %H:%M:%S UTC')" >> $GITHUB_OUTPUT
       - name: stage artifacts
         if: github.ref == 'refs/heads/main'
-        run: |
-          mkdir -p staging
-          find build/libs -name '*.jar' ! -name '*-all.jar' -exec cp {} staging/ \;
+        run: mkdir -p staging; JAR=$(find build/libs -name '*.jar' ! -name '*-all.jar' | head -1); if [ -n "$JAR" ]; then cp "$JAR" "staging/tensor-classic-${{ steps.vars.outputs.tag }}.jar"; else exit 1; fi
       - name: create pre-release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-${{ steps.vars.outputs.short_sha }}
-          name: Build ${{ steps.vars.outputs.short_sha }}
+          tag_name: ${{ steps.vars.outputs.tag }}
+          name: Prerelease ${{ steps.vars.outputs.tag }}
           body: Automated pre-release from CI build on ${{ steps.vars.outputs.datetime }}.
           prerelease: true
           draft: false
-          files: staging/*.jar
+          files: staging/tensor-classic-*.jar
           fail_on_unmatched_files: true
