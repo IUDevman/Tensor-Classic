@@ -46,3 +46,5 @@
 </details>
 
 [Click To View The Wiki](https://github.com/IUDevman/Tensor-Classic/blob/main/WIKI.md)
+
+[Click To Go To Releases](https://github.com/IUDevman/Tensor-Classic/releases)
