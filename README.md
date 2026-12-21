@@ -44,3 +44,5 @@
   
   Auto9 Hack Demo: https://youtu.be/kK00hi_SjPs
 </details>
+
+[Click To View The Wiki](https://github.com/IUDevman/Tensor-Classic/blob/main/WIKI.md)
