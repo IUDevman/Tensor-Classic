@@ -44,6 +44,6 @@ public class WorldTime extends SimpleCallableCommand {
 
         String formatted = String.format("%d:%02d%s", hours12, minutes, period);
 
-        this.sendClientMessageWithHeader(this.getName() + ": World time is currently " + ChatColor.AQUA.text() + formatted + ChatColor.DEFAULT.text() + " (" + ChatColor.LIGHT_GRAY.text() + ticks + " ticks" + ChatColor.DEFAULT.text() + ").");
+        this.sendClientMessageWithHeader(this.getName() + ": The time is currently " + ChatColor.AQUA.text() + formatted + ChatColor.DEFAULT.text() + " (" + ChatColor.LIGHT_GRAY.text() + ticks + " ticks" + ChatColor.DEFAULT.text() + ").");
     }
 }
