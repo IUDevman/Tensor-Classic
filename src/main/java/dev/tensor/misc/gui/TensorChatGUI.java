@@ -1,5 +1,6 @@
 package dev.tensor.misc.gui;
 
+import dev.tensor.feature.hacks.ChatHelper;
 import dev.tensor.misc.imp.command.Command;
 import dev.tensor.misc.imp.command.SimpleCallableCommand;
 import dev.tensor.misc.imp.render.Render2D;
@@ -19,7 +20,10 @@ public final class TensorChatGUI implements Render2D {
 
         this.drawOutlinedRectangle(minX - 1, minY - 1, (maxX - minX) + 2, (maxY - minY) + 2, 1, fillColor, outlineColor, false);
 
-        int startX = minX + this.getFontRenderer().getStringWidth(prefix);
+        ChatHelper chatHelper = this.getHackManager().getHack(ChatHelper.class);
+        boolean hasHelper = chatHelper != null && chatHelper.isEnabled() && chatHelper.buttons.getValue();
+
+        int startX = minX + (hasHelper ? 292 : this.getFontRenderer().getStringWidth(prefix));
         int startY = minY - 13;
 
         if (message.equalsIgnoreCase(prefix)) {

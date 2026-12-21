@@ -3,7 +3,10 @@ package dev.tensor.backend.mixins;
 import dev.tensor.backend.MixinPriority;
 import dev.tensor.backend.events.EventCache;
 import dev.tensor.backend.events.variable.GuiChatScreenEvent;
+import dev.tensor.feature.hacks.ChatHelper;
+import dev.tensor.misc.helpers.text.Translit;
 import dev.tensor.misc.imp.Globals;
+import net.minecraft.src.ChatAllowedCharacters;
 import net.minecraft.src.GuiChat;
 import net.minecraft.src.GuiScreen;
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,14 +32,62 @@ public final class GuiChatMixin extends GuiScreen implements Globals {
             return;
         }
 
-        if (this.message == null) {
+        if (this.message != null && this.shouldCallEvent(GuiChatScreenEvent.class)) {
+            EventCache.getCachedEvent(GuiChatScreenEvent.class).withVariables(this.message, 2, this.width - 2, this.height - 14, this.height - 2).call(true);
+        }
+
+        ChatHelper chatHelper = this.getHackManager().getHack(ChatHelper.class);
+
+        if (chatHelper != null && chatHelper.isEnabled()) {
+            chatHelper.onDrawScreen(x, y, this.height);
+        }
+    }
+
+    @Inject(method = "mouseClicked", at = @At("HEAD"))
+    public void tensor_onMouseClicked(int mouseX, int mouseY, int mouseButton, CallbackInfo ci) {
+        if (this.failsNullCheck()) {
             return;
         }
 
-        if (!this.shouldCallEvent(GuiChatScreenEvent.class)) {
+        ChatHelper chatHelper = this.getHackManager().getHack(ChatHelper.class);
+
+        if (chatHelper != null && chatHelper.isEnabled()) {
+            String result = chatHelper.onMouseClicked(mouseButton, this.message);
+
+            if (result != null) {
+                String newMessage = Translit.postTranslit(this.message += result);
+
+                for (int i = 0; i < newMessage.length(); i++) {
+                    String c = String.valueOf(newMessage.charAt(i));
+
+                    if (!ChatAllowedCharacters.allowedCharacters.contains(c)) {
+                        newMessage = newMessage.replace(c, "X");
+                    }
+                }
+
+                if (newMessage.length() >= 100) {
+                    newMessage = newMessage.substring(0, 99);
+                }
+
+                this.message = newMessage;
+            }
+        }
+    }
+
+    @Inject(method = "keyTyped", at = @At("HEAD"))
+    public void tensor_onKeyTyped(char character, int keyCode, CallbackInfo ci) {
+        if (this.failsNullCheck()) {
             return;
         }
 
-        EventCache.getCachedEvent(GuiChatScreenEvent.class).withVariables(this.message, 2, this.width - 2, this.height - 14, this.height - 2).call(true);
+        ChatHelper chatHelper = this.getHackManager().getHack(ChatHelper.class);
+
+        if (chatHelper != null && chatHelper.isEnabled()) {
+            String historyString = chatHelper.handleKeyTyped(keyCode, this.message);
+
+            if (historyString != null) {
+                this.message = historyString;
+            }
+        }
     }
 }
