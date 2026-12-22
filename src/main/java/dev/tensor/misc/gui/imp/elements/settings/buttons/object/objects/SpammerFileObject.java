@@ -111,7 +111,7 @@ public final class SpammerFileObject implements ButtonSettingObject {
 
     @Override
     public void onClick(double mouseX, double mouseY) {
-        if (this.hoveredOnActive) {
+        if (this.hoveredOnActive && !this.button.isFileActive(this.name)) {
             this.button.swapActiveFile(this.name);
         }
     }

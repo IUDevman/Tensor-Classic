@@ -131,6 +131,11 @@ public final class SpammerList implements Globals {
     }
 
     public boolean isCurrentSpammer(String name) {
+        if (this.currentSpammerFileName == null || name == null) {
+            this.currentSpammerFileName = name;
+            return true;
+        }
+
         return this.currentSpammerFileName.equalsIgnoreCase(name);
     }
 
@@ -140,7 +145,6 @@ public final class SpammerList implements Globals {
 
     @SuppressWarnings("UnusedReturnValue")
     public int setCurrentSpammer(String newSpammer, boolean nullByPass) {
-
         if (newSpammer == null || newSpammer.isEmpty() || newSpammer.equalsIgnoreCase(" ")) {
             if (nullByPass) {
                 this.currentSpammerFileName = null;
@@ -163,7 +167,7 @@ public final class SpammerList implements Globals {
             newSpammer = newSpammer.substring(0, newSpammer.length() - 4);
         }
 
-        if (this.currentSpammerFileName.equalsIgnoreCase(newSpammer)) {
+        if (this.currentSpammerFileName != null && this.currentSpammerFileName.equalsIgnoreCase(newSpammer)) {
             return 0; //Currently loaded
         }
 
@@ -232,7 +236,7 @@ public final class SpammerList implements Globals {
 
         this.spammerFileNames.removeAll(toRemoveName);
 
-        if (this.currentSpammerFileName.equalsIgnoreCase(spammerName)) {
+        if (this.currentSpammerFileName != null && this.currentSpammerFileName.equalsIgnoreCase(spammerName)) {
             this.currentSpammerFileName = null;
             this.currentSpammerLines.clear();
             this.setting.onChange();
