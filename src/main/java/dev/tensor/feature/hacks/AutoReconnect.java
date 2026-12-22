@@ -33,6 +33,8 @@ public final class AutoReconnect extends Hack implements Render2D {
     private int secondsRemaining;
     private int initialSecondsRemaining;
 
+    private boolean combatLogged = false;
+
     @SuppressWarnings("unused")
     private final EventAction<ChangeWorldEvent> changeWorldEventAction = this.addHackEventAction(new EventAction<>(ChangeWorldEvent.class, event -> {
         this.addedDelay = 0;
@@ -53,9 +55,23 @@ public final class AutoReconnect extends Hack implements Render2D {
         this.secondsRemaining = this.initialSecondsRemaining;
 
         this.incrementDelayTime();
+
+        CombatLog combatLog = this.getHackManager().getHack(CombatLog.class);
+
+        if (combatLog != null && combatLog.isEnabled() && combatLog.hasDisconnected()) {
+            this.combatLogged = true;
+            this.cleanUp();
+
+        } else {
+            this.combatLogged = false;
+        }
     }
 
     public void updateScreen() {
+        if (this.combatLogged) {
+            return;
+        }
+
         long msDiff = System.currentTimeMillis() - this.startTime;
 
         int secondsDiff = Math.toIntExact(msDiff / 1000);
@@ -70,6 +86,11 @@ public final class AutoReconnect extends Hack implements Render2D {
     }
 
     public void drawScreen(int width, int height) {
+        if (this.combatLogged) {
+            this.drawCenteredString(TensorClassic.MOD_NAME + ": Disconnected due to CombatLog!", width / 2, (height / 2) - 70, this.textColor.getValueRainbow().getRGB());
+            return;
+        }
+
         this.drawCenteredString(TensorClassic.MOD_NAME + ": Time until relog is [" + this.secondsRemaining + "s]!", width / 2, (height / 2) - 70, this.textColor.getValueRainbow().getRGB());
     }
 

@@ -1,15 +1,17 @@
 package dev.tensor.feature.hacks;
 
+import dev.tensor.TensorClassic;
+import dev.tensor.backend.events.variable.ChatSentEvent;
 import dev.tensor.backend.events.variable.DamageOrAttackPlayerEvent;
 import dev.tensor.misc.event.EventAction;
 import dev.tensor.misc.imp.hack.Category;
 import dev.tensor.misc.imp.hack.Hack;
+import dev.tensor.misc.imp.render.Render2D;
 import dev.tensor.misc.imp.setting.settings.DoubleSetting;
 import dev.tensor.misc.imp.setting.settings.EnumSetting;
-import net.minecraft.src.ItemFood;
-import net.minecraft.src.ItemStack;
-import net.minecraft.src.Packet255KickDisconnect;
-import net.minecraft.src.Packet3Chat;
+import net.minecraft.src.*;
+
+import java.awt.*;
 
 /**
  * @author Hoosiers
@@ -17,7 +19,7 @@ import net.minecraft.src.Packet3Chat;
  */
 
 @Hack.Info(name = "CombatLog", category = Category.Combat, description = "Automatically logs out if you take damage or have low health.")
-public final class CombatLog extends Hack {
+public final class CombatLog extends Hack implements Render2D {
 
     public final EnumSetting mode = new EnumSetting("Mode", Mode.Health, new String[]{
             "This is what triggers the hack to log out.",
@@ -33,17 +35,39 @@ public final class CombatLog extends Hack {
             "Kick® Sends an invalid chat message, causing the server to kick you."
     });
 
+    private boolean hasDisconnected = false;
+    private boolean dontDisconnect = false;
+
+    @Override
+    public void onDisable(boolean isNull) {
+        this.hasDisconnected = false;
+        this.dontDisconnect = false;
+    }
+
     @Override
     public void onClientTick() {
+        if (this.hasDisconnected) {
+            this.hasDisconnected = false;
+        }
+
         if (!this.isMultiplayer()) {
             return;
         }
 
         if (this.getPlayer().ticksExisted <= 10) {
+            this.dontDisconnect = false;
             return;
         }
 
         if (this.getPlayer().isDead) {
+            return;
+        }
+
+        if (this.getMinecraft().currentScreen instanceof GuiGameOver) {
+            return;
+        }
+
+        if (this.dontDisconnect) {
             return;
         }
 
@@ -54,6 +78,7 @@ public final class CombatLog extends Hack {
         if (this.getPlayer().health <= this.health.getValue()) {
 
             if (this.mode.getValue().equals(Mode.Health)) {
+                System.out.println("1");
                 this.disconnect();
                 return;
             }
@@ -61,6 +86,7 @@ public final class CombatLog extends Hack {
             if (this.mode.getValue().equals(Mode.Health_No_Food) && this.isOutOfFood()) {
                 this.disconnect();
             }
+
         }
     }
 
@@ -91,7 +117,25 @@ public final class CombatLog extends Hack {
         }
     }));
 
+    @SuppressWarnings("unused")
+    private final EventAction<ChatSentEvent> chatSentEventAction = this.addHackEventAction(new EventAction<>(ChatSentEvent.class, event -> {
+        if (event.ARGS == null || event.ARGS.isEmpty() || event.ARGS.equalsIgnoreCase(" ")) {
+            return;
+        }
+
+        if (event.ARGS.startsWith("/kill")) {
+            this.dontDisconnect = true;
+            System.out.println("kill");
+        }
+    }));
+
     private void disconnect() {
+        if (this.dontDisconnect) {
+            return;
+        }
+
+        this.hasDisconnected = true;
+
         switch ((Type) this.type.getValue()) {
             case Kick:
                 this.sendPacketBypass(new Packet3Chat(""));
@@ -137,6 +181,14 @@ public final class CombatLog extends Hack {
         }
 
         return true;
+    }
+
+    public boolean hasDisconnected() {
+        return this.hasDisconnected;
+    }
+
+    public void drawScreen(int width, int height) {
+        this.drawCenteredString(TensorClassic.MOD_NAME + ": Disconnected due to CombatLog!", width / 2, (height / 2) - 70, Color.RED.getRGB());
     }
 
     public enum Mode {

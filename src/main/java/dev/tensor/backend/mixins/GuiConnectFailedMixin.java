@@ -1,6 +1,7 @@
 package dev.tensor.backend.mixins;
 
 import dev.tensor.backend.MixinPriority;
+import dev.tensor.feature.hacks.CombatLog;
 import dev.tensor.misc.imp.Globals;
 import net.minecraft.src.GuiConnectFailed;
 import net.minecraft.src.GuiScreen;
@@ -38,6 +39,12 @@ public abstract class GuiConnectFailedMixin extends GuiScreen implements Globals
     @Inject(method = "drawScreen", at = @At("TAIL"))
     public void tensor_onDrawScreen(int j, int f, float par3, CallbackInfo ci) {
         if (!this.isAutoReconnectEnabled()) {
+            CombatLog combatLog = this.getHackManager().getHack(CombatLog.class);
+
+            if (combatLog != null && combatLog.isEnabled() && combatLog.hasDisconnected()) {
+                combatLog.drawScreen(this.width, this.height);
+            }
+
             return;
         }
 
