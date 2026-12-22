@@ -17,10 +17,11 @@ import java.awt.*;
  * @since 04-11-2026
  */
 
-@Hack.Info(name = "AutoReconnect", category = Category.Misc, description = "Automatically logs into the server when you get kicked. Note: Is somewhat broken.")
+@Hack.Info(name = "AutoReconnect", category = Category.Misc, description = "Automatically logs into the server when you get kicked.")
 public final class AutoReconnect extends Hack implements Render2D {
 
     public final IntegerSetting delaySeconds = new IntegerSetting("Delay Seconds", 5, 1, 60, "Seconds", "Time between getting disconnected and logging back in.");
+    public final IntegerSetting maxAttempts = new IntegerSetting("Max Attempts", 5, 1, 10, "Attempts", "The maximum number of connect attempts before stopping.");
     public final ColorNoAlphaSetting textColor = new ColorNoAlphaSetting("Text Color", Color.YELLOW, "Sets the color of the message in the disconnect screen.");
 
     private String lastName;
@@ -34,10 +35,12 @@ public final class AutoReconnect extends Hack implements Render2D {
     private int initialSecondsRemaining;
 
     private boolean combatLogged = false;
+    private boolean hasReachedMaxAttempts = false;
 
     @SuppressWarnings("unused")
     private final EventAction<ChangeWorldEvent> changeWorldEventAction = this.addHackEventAction(new EventAction<>(ChangeWorldEvent.class, event -> {
         this.addedDelay = 0;
+        this.hasReachedMaxAttempts = false;
     }));
 
     public void setServerLastName(String lastName) {
@@ -54,21 +57,36 @@ public final class AutoReconnect extends Hack implements Render2D {
         this.initialSecondsRemaining = this.getDelayTime();
         this.secondsRemaining = this.initialSecondsRemaining;
 
-        this.incrementDelayTime();
-
         CombatLog combatLog = this.getHackManager().getHack(CombatLog.class);
 
         if (combatLog != null && combatLog.isEnabled() && combatLog.hasDisconnected()) {
             this.combatLogged = true;
+            this.addedDelay = 0;
             this.cleanUp();
+            return;
 
         } else {
             this.combatLogged = false;
         }
+
+        int tries = this.addedDelay / 5;
+
+        if (tries >= this.maxAttempts.getValue()) {
+            this.hasReachedMaxAttempts = true;
+            this.addedDelay = 0;
+            this.cleanUp();
+            return;
+        }
+
+        this.incrementDelayTime();
     }
 
     public void updateScreen() {
         if (this.combatLogged) {
+            return;
+        }
+
+        if (this.hasReachedMaxAttempts) {
             return;
         }
 
@@ -88,6 +106,11 @@ public final class AutoReconnect extends Hack implements Render2D {
     public void drawScreen(int width, int height) {
         if (this.combatLogged) {
             this.drawCenteredString(TensorClassic.MOD_NAME + ": Disconnected due to CombatLog!", width / 2, (height / 2) - 70, this.textColor.getValueRainbow().getRGB());
+            return;
+        }
+
+        if (this.hasReachedMaxAttempts) {
+            this.drawCenteredString(TensorClassic.MOD_NAME + ": Reached max relog attempts [" + this.maxAttempts.getValue() + "]!", width / 2, (height / 2) - 70, this.textColor.getValueRainbow().getRGB());
             return;
         }
 
