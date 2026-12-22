@@ -2,13 +2,13 @@ package dev.tensor.feature.hacks;
 
 import dev.tensor.backend.events.constant.ChangeWorldEvent;
 import dev.tensor.misc.event.EventAction;
+import dev.tensor.misc.gui.TensorGUI;
+import dev.tensor.misc.gui.TensorHUDEditor;
 import dev.tensor.misc.imp.hack.Category;
 import dev.tensor.misc.imp.hack.Hack;
 import dev.tensor.misc.imp.setting.settings.BooleanSetting;
 import dev.tensor.misc.imp.setting.settings.IntegerSetting;
-import net.minecraft.src.Item;
-import net.minecraft.src.ItemStack;
-import net.minecraft.src.Packet102WindowClick;
+import net.minecraft.src.*;
 
 import java.util.HashMap;
 
@@ -42,7 +42,12 @@ public final class HotbarRefill extends Hack {
 
     @Override
     public void onClientTick() {
-        if (this.screenStop.getValue() && this.getMinecraft().currentScreen != null) {
+        if (this.screenStop.getValue() && this.getMinecraft().currentScreen != null &&
+                !(this.getMinecraft().currentScreen instanceof TensorGUI) &&
+                !(this.getMinecraft().currentScreen instanceof TensorHUDEditor) &&
+                !(this.getMinecraft().currentScreen instanceof GuiIngameMenu) &&
+                !(this.getMinecraft().currentScreen instanceof GuiChat)) {
+
             this.needsUpdate = true;
             return;
         }
@@ -135,7 +140,7 @@ public final class HotbarRefill extends Hack {
         }
 
         this.sendPacket(new Packet102WindowClick(0, inventorySlot, 0, false, fromInventory, this.getPlayer().inventorySlots.func_20111_a(this.getInventory())));
-        this.sendPacket(new Packet102WindowClick(0, hotbarSlot + 36, 0, false, null, (short) (this.getPlayer().inventorySlots.func_20111_a(this.getInventory()))));
+        this.sendPacket(new Packet102WindowClick(0, hotbarSlot + 36, 0, false, null, this.getPlayer().inventorySlots.func_20111_a(this.getInventory())));
 
         if (!this.isMultiplayer()) {
             this.getInventory().mainInventory[hotbarSlot] = fromInventory;
