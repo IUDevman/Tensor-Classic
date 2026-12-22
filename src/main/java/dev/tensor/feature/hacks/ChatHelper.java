@@ -128,7 +128,7 @@ public final class ChatHelper extends Hack implements Render2D, Hoverable {
             String sent = message.trim();
 
             if (!sent.isEmpty()) {
-                this.addMessageToHistory(message);
+                this.addMessageToHistory(sent);
             }
 
             return null;
