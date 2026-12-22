@@ -144,8 +144,8 @@ public final class BlockListSettingButton implements ButtonSetting {
 
         int maxHeight = this.getHeight() - this.tensorGUI.titleBoxHeight - 2;
 
-        if (462 + (scroll < 0 ? this.scrollY.getValue() - this.tensorGUI.getScrollSpeed() : 0) <= maxHeight) {
-            int test = ((462 + (scroll < 0 ? this.scrollY.getValue() : 0)) - maxHeight);
+        if (this.getBlockHeight() + (scroll < 0 ? this.scrollY.getValue() - this.tensorGUI.getScrollSpeed() : 0) <= maxHeight) {
+            int test = ((this.getBlockHeight() + (scroll < 0 ? this.scrollY.getValue() : 0)) - maxHeight);
 
             if (test >= scrollAdjust) {
                 scrollAdjust = -test;
@@ -221,5 +221,12 @@ public final class BlockListSettingButton implements ButtonSetting {
                 blockIDObject1.setHovered(false);
             }
         });
+    }
+
+    private int getBlockHeight() {
+        int objectsPerRow = 9;
+        int rows = (this.blockIDObjects.size() + objectsPerRow - 1) / objectsPerRow;
+        int cellHeight = 42;
+        return rows * cellHeight;
     }
 }

@@ -34,6 +34,8 @@ public final class ButtonSettingElement extends SettingElement {
             this.button = new StringSettingButton(hackElement.categoryElement.tensorGUI, hackElement.categoryElement.tensorGUI.clickGUI, (StringSetting) setting);
         } else if (this.setting instanceof BlockListSetting) {
             this.button = new BlockListSettingButton(hackElement.categoryElement.tensorGUI, hackElement.categoryElement.tensorGUI.clickGUI, hackElement, (BlockListSetting) setting);
+        } else if (this.setting instanceof ItemListSetting) {
+            this.button = new ItemListSettingButton(hackElement.categoryElement.tensorGUI, hackElement.categoryElement.tensorGUI.clickGUI, hackElement, (ItemListSetting) setting);
         } else if (this.setting instanceof EntityTypeListSetting) {
             this.button = new EntityTypeListSettingButton(hackElement.categoryElement.tensorGUI, hackElement.categoryElement.tensorGUI.clickGUI, hackElement, (EntityTypeListSetting) setting);
         } else if (this.setting instanceof WaypointListSetting) {

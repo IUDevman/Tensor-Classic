@@ -62,6 +62,9 @@ public final class HotbarRefill extends Hack {
 
         HashMap<Integer, Item> toUpdate = new HashMap<>();
 
+        DropItems dropItems = this.getHackManager().getHack(DropItems.class);
+        boolean shouldCheckDropItems = dropItems != null && dropItems.isEnabled();
+
         for (int i = 0; i < 9; i++) {
             ItemStack currentItem = currentItems[i];
 
@@ -72,6 +75,11 @@ public final class HotbarRefill extends Hack {
             }
 
             if (currentItem == null) {
+                if (shouldCheckDropItems && dropItems.isItemJunk(cachedItem)) {
+                    this.resetItemCache();
+                    return;
+                }
+
                 toUpdate.put(i, cachedItem);
             }
         }

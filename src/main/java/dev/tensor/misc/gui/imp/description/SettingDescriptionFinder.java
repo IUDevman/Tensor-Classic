@@ -29,7 +29,7 @@ public final class SettingDescriptionFinder {
             return new NumberSettingDescription((NumberSetting<?>) setting);
         }
 
-        if (setting instanceof BlockListSetting || setting instanceof EntityTypeListSetting || setting instanceof PacketTypeListSetting || setting instanceof SpammerListSetting || setting instanceof StringSetting || setting instanceof WaypointListSetting) {
+        if (setting instanceof BlockListSetting || setting instanceof ItemListSetting || setting instanceof EntityTypeListSetting || setting instanceof PacketTypeListSetting || setting instanceof SpammerListSetting || setting instanceof StringSetting || setting instanceof WaypointListSetting) {
             return new SimpleSettingDescription(setting, SimpleSettingDescription.DescriptionModifier.OPEN_PANEL);
         }
 
