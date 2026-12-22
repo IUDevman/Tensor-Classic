@@ -17,6 +17,8 @@ import java.awt.*;
 
 public final class BlockIDSettingObject implements ButtonSettingObject, Render2D {
 
+    public static final int DUMMY_ID = -1;
+
     public final int blockID;
     private final BlockListSettingButton button;
     private final IntegerSetting x;
@@ -60,13 +62,16 @@ public final class BlockIDSettingObject implements ButtonSettingObject, Render2D
 
     @Override
     public void render(TensorGUI tensorGUI, Color fillColor, Color selectedFillColor, Color outLineColor) {
-
         if (this.hovered) {
             fillColor = selectedFillColor;
             outLineColor = outLineColor.darker();
         }
 
         this.drawRectangle(this.getPosX(), this.getPosY(), this.getPosX() + this.getWidth(), this.getPosY() + this.getHeight(), this.isEnabled() ? outLineColor.getRGB() : fillColor.getRGB());
+
+        if (this.blockID == DUMMY_ID) {
+            return;
+        }
 
         if (blockID >= Block.blocksList.length) {
             return;
@@ -101,6 +106,10 @@ public final class BlockIDSettingObject implements ButtonSettingObject, Render2D
 
     @Override
     public void onClick(double mouseX, double mouseY) {
+        if (this.blockID == DUMMY_ID) {
+            return;
+        }
+
         if (this.isEnabled()) {
             this.button.blockListSetting.removeBlock(blockID);
         } else {
@@ -111,7 +120,10 @@ public final class BlockIDSettingObject implements ButtonSettingObject, Render2D
     @Override
     public void onHovered(int mouseX, int mouseY) {
         if (this.isHovered(this.getPosX(), this.getPosY(), this.getPosX() + this.getWidth(), this.getPosY() + this.getHeight(), mouseX, mouseY) && !this.hovered) {
-            this.hovered = true;
+            if (this.blockID != DUMMY_ID) {
+                this.hovered = true;
+            }
+
             this.button.resetHover(this);
         }
     }

@@ -37,7 +37,7 @@ public final class ItemListSettingButton implements ButtonSetting {
         this.hackElement = hackElement;
         this.itemListSetting = itemListSetting;
 
-        ArrayList<Integer> items = this.getItemNumbers();
+        ArrayList<Integer> items = this.getItemIDNumbers();
         final int objectsPerRow = 9;
 
         for (int index = 0; index < items.size(); index++) {
@@ -46,6 +46,16 @@ public final class ItemListSettingButton implements ButtonSetting {
             int row = index / objectsPerRow;
 
             this.itemIDObjects.add(new ItemIDSettingObject(number, this, this.clickGUI.x, this.clickGUI.y, this.scrollY, 5, this.tensorGUI.titleBoxHeight + 2, column, row));
+        }
+
+        int remainder = items.size() % objectsPerRow;
+
+        if (remainder != 0) {
+            int lastRow = items.size() / objectsPerRow;
+
+            for (int col = remainder + 1; col <= objectsPerRow; col++) {
+                this.itemIDObjects.add(new ItemIDSettingObject(ItemIDSettingObject.DUMMY_ID, this, this.clickGUI.x, this.clickGUI.y, this.scrollY, 5, this.tensorGUI.titleBoxHeight + 2, col, lastRow));
+            }
         }
     }
 
@@ -224,7 +234,7 @@ public final class ItemListSettingButton implements ButtonSetting {
         });
     }
 
-    private ArrayList<Integer> getItemNumbers() {
+    private ArrayList<Integer> getItemIDNumbers() {
         ArrayList<Integer> toReturn = new ArrayList<>();
 
         for (Item item : Item.itemsList) {

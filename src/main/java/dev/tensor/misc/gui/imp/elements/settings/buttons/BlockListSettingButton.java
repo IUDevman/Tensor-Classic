@@ -7,6 +7,7 @@ import dev.tensor.misc.gui.imp.elements.HackElement;
 import dev.tensor.misc.gui.imp.elements.settings.buttons.object.objects.BlockIDSettingObject;
 import dev.tensor.misc.imp.setting.settings.BlockListSetting;
 import dev.tensor.misc.imp.setting.settings.IntegerSetting;
+import net.minecraft.src.Block;
 import org.lwjgl.opengl.GL11;
 
 import java.awt.*;
@@ -36,14 +37,24 @@ public final class BlockListSettingButton implements ButtonSetting {
         this.hackElement = hackElement;
         this.blockListSetting = blockListSetting;
 
-        int numberWidth = 9;
-        int blockSideAdjust = 11;
+        ArrayList<Integer> blocks = this.getBlockIDNumbers();
+        final int objectsPerRow = 9;
 
-        for (int i = 1; i < numberWidth + 1; i++) {
-            for (int ix = 0; ix < blockSideAdjust; ix++) {
+        for (int index = 0; index < blocks.size(); index++) {
+            int number = blocks.get(index);
+            int column = (index % objectsPerRow) + 1;
+            int row = index / objectsPerRow;
 
-                int number = i + (ix * 9);
-                this.blockIDObjects.add(new BlockIDSettingObject(number, this, this.clickGUI.x, this.clickGUI.y, this.scrollY, 5, this.tensorGUI.titleBoxHeight + 2, i, ix));
+            this.blockIDObjects.add(new BlockIDSettingObject(number, this, this.clickGUI.x, this.clickGUI.y, this.scrollY, 5, this.tensorGUI.titleBoxHeight + 2, column, row));
+        }
+
+        int remainder = blocks.size() % objectsPerRow;
+
+        if (remainder != 0) {
+            int lastRow = blocks.size() / objectsPerRow;
+
+            for (int col = remainder + 1; col <= objectsPerRow; col++) {
+                this.blockIDObjects.add(new BlockIDSettingObject(BlockIDSettingObject.DUMMY_ID, this, this.clickGUI.x, this.clickGUI.y, this.scrollY, 5, this.tensorGUI.titleBoxHeight + 2, col, lastRow));
             }
         }
     }
@@ -221,6 +232,20 @@ public final class BlockListSettingButton implements ButtonSetting {
                 blockIDObject1.setHovered(false);
             }
         });
+    }
+
+    private ArrayList<Integer> getBlockIDNumbers() {
+        ArrayList<Integer> toReturn = new ArrayList<>();
+
+        for (Block block : Block.blocksList) {
+            if (block == null) {
+                continue;
+            }
+
+            toReturn.add(block.blockID);
+        }
+
+        return toReturn;
     }
 
     private int getBlockHeight() {
