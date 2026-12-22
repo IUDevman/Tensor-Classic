@@ -74,12 +74,9 @@ public final class SpammerList implements Globals {
         }
 
         this.pathsToSpammerFiles.forEach(string -> {
+            String name = Paths.get(string).getFileName().toString();
 
-            String[] split = string.split("\\\\");
-
-            String name = split[split.length - 1];
-
-            if (name == null || name.length() < 5) {
+            if (name.length() < 5) {
                 return;
             }
 
@@ -112,11 +109,13 @@ public final class SpammerList implements Globals {
             this.currentSpammerLines.add(this.filterBlockedChars(scanner.nextLine()));
         }
 
-        String[] split = path.split("\\\\");
+        String fileName = Paths.get(path).getFileName().toString();
 
-        String end = split[split.length - 1];
+        if (fileName.length() < 5) {
+            return;
+        }
 
-        this.currentSpammerFileName = end.substring(0, end.length() - 4);
+        this.currentSpammerFileName = fileName.substring(0, fileName.length() - 4);
 
         if (this.setting != null) {
             this.setting.onChange();
@@ -188,9 +187,7 @@ public final class SpammerList implements Globals {
                 return;
             }
 
-            String[] split = string.split("\\\\");
-
-            String end = split[split.length - 1];
+            String end = Paths.get(string).getFileName().toString();
 
             if (end.substring(0, end.length() - 4).equalsIgnoreCase(finalNewSpammer)) {
                 newPath.set(string);
@@ -217,10 +214,7 @@ public final class SpammerList implements Globals {
         ArrayList<String> toRemoveName = new ArrayList<>();
 
         this.pathsToSpammerFiles.forEach(string -> {
-
-            String[] split = string.split("\\\\");
-
-            String end = split[split.length - 1];
+            String end = Paths.get(string).getFileName().toString();
 
             if (end.substring(0, end.length() - 4).equalsIgnoreCase(spammerName)) {
                 toRemovePath.add(string);
