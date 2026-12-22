@@ -431,7 +431,7 @@ This document lists all available **hacks** (modules) and **commands** in Tensor
 
 #### AutoNine
 
-**Description:** Automatically moves best items and sets your hand to slot 9 in your inventory when mining or attacking. Basically AutoSword and AutoTool combined.
+**Description:** Automatically moves best items and sets your hand to slot 9 in your inventory when mining or attacking. Basically AutoSword and AutoTool combined but with infinite items.
 
 **Settings:**
 
@@ -504,6 +504,20 @@ This document lists all available **hacks** (modules) and **commands** in Tensor
 - **Fill Alpha** *(Integer (None))* — How transparent the render should be. Lower values = more transparent.
 - **Break Color** *(Color)* — Sets the color of the render for targeted blocks to break.
 - **Place Color** *(Color)* — Sets the color of the render for targeted areas to place.
+
+---
+
+
+#### DropItems
+
+**Description:** Automatically drop defined junk items.
+
+**Settings:**
+
+- **Stop In Inv Screens** *(Boolean)* — Enable to prevent the hack from dropping in inventory screens.
+- **Drop BlockIDs List** *(BlockList)* — Set blocks to drop out of the inventory.
+- **Drop ItemIDs List** *(ItemList)* — Set items to drop out of the inventory.
+- **Tick Delay** *(Integer (Ticks))* — The amount of time between dropping items.
 
 ---
 
@@ -1811,6 +1825,22 @@ This document lists all available **hacks** (modules) and **commands** in Tensor
 **Description:** Gives you and any defined players the custom Tensor cape.
 
 *No settings.*
+
+---
+
+
+#### ChatHelper
+
+**Description:** Adds useful tools to the chat.
+
+**Settings:**
+
+- **Save History** *(Boolean)* — Enable to cycle through previously sent messages.
+- **Buttons** *(Boolean)* — Add buttons to the chat box to copy/paste/(dot) paste.
+- **Fill Color** *(Color)* — Sets the color of the buttons.
+- **Hovered Fill Color** *(Color)* — Sets the color of the button shading when hovered.
+- **Outline Color** *(Color)* — Sets the color of the buttons.
+- **Text Color** *(Color)* — Sets the color of the buttons.
 
 ---
 
