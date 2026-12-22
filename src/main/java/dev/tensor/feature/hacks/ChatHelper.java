@@ -32,7 +32,7 @@ public final class ChatHelper extends Hack implements Render2D, Hoverable {
     public final ColorSetting textColor = new ColorSetting("Text Color", new Color(255, 255, 0, 255), "Sets the color of the buttons.");
 
     private final ArrayList<String> history = new ArrayList<>();
-    private String currentHistoryString = null;
+    private int currentHistoryIndex = -1;
 
     boolean hoveredCopy = false;
     boolean hoveredPaste = false;
@@ -41,7 +41,7 @@ public final class ChatHelper extends Hack implements Render2D, Hoverable {
     @Override
     public void onDisable(boolean isNull) {
         this.history.clear();
-        this.currentHistoryString = null;
+        this.currentHistoryIndex = -1;
 
         this.hoveredCopy = false;
         this.hoveredPaste = false;
@@ -55,14 +55,14 @@ public final class ChatHelper extends Hack implements Render2D, Hoverable {
             this.hoveredPaste = false;
             this.hoveredPasteDot = false;
 
-            if (this.currentHistoryString != null) {
-                this.currentHistoryString = null;
+            if (this.currentHistoryIndex != -1) {
+                this.currentHistoryIndex = -1;
             }
         }
 
         if (!this.saveHistory.getValue() && !this.history.isEmpty()) {
             this.history.clear();
-            this.currentHistoryString = null;
+            this.currentHistoryIndex = -1;
         }
     }
 
@@ -187,8 +187,13 @@ public final class ChatHelper extends Hack implements Render2D, Hoverable {
     }
 
     private void addMessageToHistory(String message) {
+        if (!this.history.isEmpty() && this.history.get(this.history.size() - 1).equals(message)) {
+            this.currentHistoryIndex = -1;
+            return;
+        }
+
         this.history.add(message);
-        this.currentHistoryString = null;
+        this.currentHistoryIndex = -1;
     }
 
     private String getMessageFromHistory(boolean up) {
@@ -196,31 +201,19 @@ public final class ChatHelper extends Hack implements Render2D, Hoverable {
             return null;
         }
 
-        if (this.currentHistoryString == null) {
-            String last = this.history.get(this.history.size() - 1);
-            this.currentHistoryString = last;
-            return last;
+        if (this.currentHistoryIndex == -1) {
+            this.currentHistoryIndex = this.history.size() - 1;
+            return this.history.get(this.currentHistoryIndex);
         }
 
-        int pos = this.history.indexOf(this.currentHistoryString);
+        this.currentHistoryIndex += up ? -1 : 1;
 
-        if (pos == -1) {
-            String last = this.history.get(this.history.size() - 1);
-            this.currentHistoryString = last;
-            return last;
+        if (this.currentHistoryIndex < 0) {
+            this.currentHistoryIndex = 0;
+        } else if (this.currentHistoryIndex >= this.history.size()) {
+            this.currentHistoryIndex = this.history.size() - 1;
         }
 
-        int newPos = pos + (up ? -1 : 1);
-
-        if (newPos < 0) {
-            newPos = 0;
-
-        } else if (newPos >= this.history.size()) {
-            newPos = this.history.size() - 1;
-        }
-
-        String posed = this.history.get(newPos);
-        this.currentHistoryString = posed;
-        return posed;
+        return this.history.get(this.currentHistoryIndex);
     }
 }

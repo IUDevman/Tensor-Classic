@@ -5,6 +5,11 @@ import dev.tensor.misc.event.EventAction;
 import dev.tensor.misc.imp.hack.Category;
 import dev.tensor.misc.imp.hack.Hack;
 
+/**
+ * @author Hoosiers
+ * @since 12/19/2026
+ */
+
 @Hack.Info(name = "NoThrowNine", category = Category.Player, description = "Prevents you from throwing items out of your slot 9.")
 public final class NoThrowNine extends Hack {
 
