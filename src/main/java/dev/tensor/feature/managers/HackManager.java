@@ -11,12 +11,12 @@ import dev.tensor.feature.hacks.hud.*;
 import dev.tensor.misc.event.EventAction;
 import dev.tensor.misc.event.imp.EventPriority;
 import dev.tensor.misc.helpers.TensorLogger;
-import dev.tensor.misc.imp.manager.Manager;
-import dev.tensor.misc.imp.manager.PostLoadOrder;
 import dev.tensor.misc.imp.hack.Category;
 import dev.tensor.misc.imp.hack.Hack;
 import dev.tensor.misc.imp.hack.render.HUDObject;
 import dev.tensor.misc.imp.hack.render.Render3DHack;
+import dev.tensor.misc.imp.manager.Manager;
+import dev.tensor.misc.imp.manager.PostLoadOrder;
 import net.minecraft.src.GuiGameOver;
 
 import java.nio.file.Files;

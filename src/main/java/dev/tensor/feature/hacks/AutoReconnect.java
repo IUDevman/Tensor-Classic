@@ -7,13 +7,10 @@ import dev.tensor.misc.imp.hack.Category;
 import dev.tensor.misc.imp.hack.Hack;
 import dev.tensor.misc.imp.render.Render2D;
 import dev.tensor.misc.imp.setting.settings.ColorNoAlphaSetting;
-import dev.tensor.misc.imp.setting.settings.GeneralButtonSetting;
 import dev.tensor.misc.imp.setting.settings.IntegerSetting;
 import net.minecraft.src.GuiConnecting;
-import net.minecraft.src.Packet3Chat;
 
 import java.awt.*;
-import java.text.DecimalFormat;
 
 /**
  * @author Hoosiers

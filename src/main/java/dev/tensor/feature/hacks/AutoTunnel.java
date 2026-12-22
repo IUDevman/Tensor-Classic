@@ -165,7 +165,7 @@ public final class AutoTunnel extends Render3DHack {
 
             this.problemPortals.forEach(ints -> {
 
-                double diffX = shouldFreecam ? freecam.oldX - ints[0]: this.getPlayer().posX - ints[0];
+                double diffX = shouldFreecam ? freecam.oldX - ints[0] : this.getPlayer().posX - ints[0];
                 double diffY = shouldFreecam ? freecam.oldY - ints[1] : this.getPlayer().posY - ints[1];
                 double diffZ = shouldFreecam ? freecam.oldZ - ints[2] : this.getPlayer().posZ - ints[2];
 
