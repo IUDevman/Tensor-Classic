@@ -5,8 +5,6 @@ import dev.tensor.misc.event.EventAction;
 import dev.tensor.misc.imp.hack.Category;
 import dev.tensor.misc.imp.hack.Hack;
 import dev.tensor.misc.imp.setting.settings.BooleanSetting;
-import net.minecraft.src.EntityFireball;
-import net.minecraft.src.EntityPainting;
 import net.minecraft.src.ItemStack;
 
 /**
@@ -66,7 +64,7 @@ public final class AutoSword extends Hack {
 
     @SuppressWarnings("unused")
     private final EventAction<AttackEntityEvent> attackEntityEventAction = this.addHackEventAction(new EventAction<>(AttackEntityEvent.class, event -> {
-        if (event.entityHit instanceof EntityPainting || event.entityHit instanceof EntityFireball) {
+        if (this.shouldIgnoreEntityForSwap(event.entityHit)) {
             return;
         }
 

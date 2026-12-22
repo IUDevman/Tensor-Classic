@@ -594,4 +594,20 @@ public interface Globals {
     default void updateAutoWalk(boolean enabled) {
         this.getPlayer().handleKeyPress(this.getMinecraft().gameSettings.keyBindForward.keyCode, enabled);
     }
+
+    default boolean shouldIgnoreEntityForSwap(Entity entity) {
+        if (entity instanceof EntityFireball) {
+            return true;
+        }
+
+        if (entity instanceof EntityPainting) {
+            return true;
+        }
+
+        if (entity instanceof EntityFallingSand) {
+            return true;
+        }
+
+        return entity instanceof EntityTNTPrimed;
+    }
 }

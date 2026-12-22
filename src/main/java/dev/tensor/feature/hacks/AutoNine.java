@@ -132,7 +132,7 @@ public final class AutoNine extends Hack {
 
     @SuppressWarnings("unused")
     private final EventAction<AttackEntityEvent> attackEntityEventAction = this.addHackEventAction(new EventAction<>(AttackEntityEvent.class, event -> {
-        if (event.entityHit instanceof EntityPainting || event.entityHit instanceof EntityFireball) {
+        if (this.shouldIgnoreEntityForSwap(event.entityHit)) {
             return;
         }
 
