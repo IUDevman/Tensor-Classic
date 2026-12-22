@@ -1,3 +1,5 @@
+import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+
 plugins {
     id "babric-loom" version "1.5-SNAPSHOT"
     id "com.github.johnrengelman.shadow" version "7.1.2"
@@ -64,9 +66,25 @@ processResources {
     }
 }
 
-shadowJar {
+shadowJar.enabled = false
+
+remapJar {
+    archiveFileName.set("${archivesBaseName}-${version}-remapped.jar")
+}
+
+tasks.register("shadeIntoRemapped", ShadowJar) {
+    dependsOn(remapJar)
+    group = "build"
+
+    from(zipTree(remapJar.archiveFile))
     configurations = [project.configurations.shadow]
+
+    archiveBaseName.set(project.archivesBaseName)
+    archiveVersion.set(project.version.toString())
+    destinationDirectory.set(layout.buildDirectory.dir("libs"))
+
     exclude("META-INF")
+
     from("LICENSE") {
         rename { "${it}_${project.archivesBaseName}.txt" }
     }
@@ -88,8 +106,40 @@ shadowJar {
     }
 }
 
-remapJar {
-    dependsOn(shadowJar)
-    mustRunAfter(shadowJar)
-    inputFile = file(shadowJar.archivePath)
+tasks.register("generatePluginSourceJar", ShadowJar) {
+    dependsOn(jar)
+    group = "build"
+    description = "Produces a *-library.jar for use as a library in plugins."
+
+    from(zipTree(jar.archiveFile))
+    configurations = [project.configurations.shadow]
+
+    archiveBaseName.set(project.archivesBaseName)
+    archiveVersion.set(project.version.toString())
+    archiveClassifier.set("library")
+    destinationDirectory.set(layout.buildDirectory.dir("libs"))
+
+    exclude("META-INF")
+
+    from("LICENSE") {
+        rename { "${it}_${project.archivesBaseName}.txt" }
+    }
+    from("COPYING.md") {
+        rename { "${it}_${project.archivesBaseName}.txt" }
+    }
+
+    def tensor_models = ['bg', 'cs', 'da', 'nl', 'en', 'et', 'fi', 'fr', 'de', 'el', 'id', 'it', 'pl', 'pt', 'ru', 'es', 'tr', 'uk', 'vi'] as Set
+
+    exclude { FileTreeElement details ->
+        def path = details.path
+        if (path.startsWith('language-models/')) {
+            def parts = path.split('/')
+            if (parts.length >= 2) {
+                return !tensor_models.contains(parts[1])
+            }
+        }
+        return false
+    }
 }
+
+build.dependsOn(shadeIntoRemapped)

@@ -38,7 +38,7 @@ jobs:
         run: VERSION="${{ steps.version.outputs.version }}"; NUMBER="${{ steps.buildnum.outputs.number }}"; TAG="PR-${VERSION}-Build${NUMBER}"; echo "tag=$TAG" >> $GITHUB_OUTPUT; echo "datetime=$(date -u +'%Y-%m-%d %H:%M:%S UTC')" >> $GITHUB_OUTPUT
       - name: stage artifacts
         if: github.ref == 'refs/heads/main'
-        run: mkdir -p staging; JAR=$(find build/libs -name '*.jar' ! -name '*-all.jar' | head -1); if [ -n "$JAR" ]; then cp "$JAR" "staging/tensor-classic-${{ steps.vars.outputs.tag }}.jar"; else exit 1; fi
+        run: mkdir -p staging; JAR=$(find build/libs -name '*.jar' ! -name '*-remapped.jar' | head -1); if [ -n "$JAR" ]; then cp "$JAR" "staging/tensor-classic-${{ steps.vars.outputs.tag }}.jar"; else exit 1; fi
       - name: create pre-release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
