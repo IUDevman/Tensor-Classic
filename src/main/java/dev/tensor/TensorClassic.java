@@ -74,6 +74,7 @@ public final class TensorClassic implements ModInitializer, Globals {
         this.loadAndAddManager(new RotationManager());
         this.loadAndAddManager(new EntityListManager());
         this.loadAndAddManager(new AccountManager());
+        this.loadAndAddManager(new FlatTracerManager());
         this.loadAndAddManager(new HackManager());
         this.loadAndAddManager(new CommandManager());
         this.loadAndAddManager(new PluginManager());

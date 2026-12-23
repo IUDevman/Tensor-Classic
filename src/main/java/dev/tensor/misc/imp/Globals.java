@@ -99,6 +99,10 @@ public interface Globals {
         return (AccountManager) this.getTensor().MANAGERS.get(AccountManager.class);
     }
 
+    default FlatTracerManager getFlatTracerManager() {
+        return (FlatTracerManager) this.getTensor().MANAGERS.get(FlatTracerManager.class);
+    }
+
     default HackManager getHackManager() {
         return (HackManager) this.getTensor().MANAGERS.get(HackManager.class);
     }

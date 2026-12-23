@@ -321,7 +321,7 @@ public final class HackManager implements Manager {
     }));
 
     @SuppressWarnings("unused")
-    public final EventAction<Render2DEvent> render2DEventAction = this.addEventAction(this, new EventAction<>(Render2DEvent.class, event -> {
+    public final EventAction<Render2DEvent> render2DEventAction = this.addEventAction(this, new EventAction<>(Render2DEvent.class, EventPriority.Highest, event -> {
         if (this.failsNullCheck()) {
             return;
         }

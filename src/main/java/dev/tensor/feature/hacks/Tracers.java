@@ -38,7 +38,8 @@ public final class Tracers extends Render3DHack {
     public final BooleanSetting items = new BooleanSetting("Items", false, "Enable to draw tracers to items on the ground.");
     public final BooleanSetting misc = new BooleanSetting("Misc", false, "Enable to draw tracers to miscellaneous entities. Modify what types in the list below.");
     public final EntityTypeListSetting customMisc = new EntityTypeListSetting("Misc List", new EntityTypeList(EntityTypeList.EMPTY()), new EntityTypeList(EntityTypeList.MISC()), "List of miscellaneous entities to draw tracers to.");
-    public final IntegerSetting tracerWidth = new IntegerSetting("Tracers Width", 1, 1, 5, "None", "How thick tracer lines should be.");
+    public final BooleanSetting flatTracers = new BooleanSetting("2D Tracers", true, "Renders tracers as flat 2D renders.");
+    public final IntegerSetting tracerWidth = new IntegerSetting("Tracers Width", 2, 1, 5, "None", "How thick tracer lines should be.");
     public final BooleanSetting distanceColor = new BooleanSetting("Color By Distance", false, "Enable to color the render by how close the entity is to the player");
     public final ColorSetting playersColor = new ColorSetting("Player Color", Color.ORANGE, "Sets the color of tracers for players.");
     public final ColorSetting friendsColor = new ColorSetting("Friend Color", Color.CYAN, "Sets the color of tracers for friends.");
@@ -121,7 +122,7 @@ public final class Tracers extends Render3DHack {
 
     @SuppressWarnings("unused")
     private final EventAction<ViewBobEvent> viewBobEventAction = this.addHackEventAction(new EventAction<>(ViewBobEvent.class, event -> {
-        if (!this.entitiesWithColorToTrace.isEmpty()) {
+        if (!this.entitiesWithColorToTrace.isEmpty() && !this.flatTracers.getValue()) {
             event.cancel();
         }
     }));
@@ -141,6 +142,11 @@ public final class Tracers extends Render3DHack {
         double y = bb.minY + ((bb.maxY - bb.minY) / 2) - RenderManager.renderPosY + this.translateOffset(entity.lastTickPosY, entity.posY, renderPartialTicks);
         double z = bb.minZ + ((bb.maxZ - bb.minZ) / 2) - RenderManager.renderPosZ + this.translateOffset(entity.lastTickPosZ, entity.posZ, renderPartialTicks);
 
-        this.drawTracer(x, y, z, this.tracerWidth.getValue(), color, color.getAlpha());
+        if (this.flatTracers.getValue()) {
+            this.getFlatTracerManager().addFlatTracer(x, y, z, color, this.tracerWidth.getValue());
+
+        } else {
+            this.drawTracer(x, y, z, this.tracerWidth.getValue(), color, color.getAlpha());
+        }
     }
 }

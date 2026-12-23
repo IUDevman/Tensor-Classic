@@ -2,6 +2,7 @@ package dev.tensor.backend.mixins;
 
 import dev.tensor.backend.MixinPriority;
 import dev.tensor.backend.events.EventCache;
+import dev.tensor.backend.events.constant.PreRender2DEvent;
 import dev.tensor.backend.events.constant.Render2DEvent;
 import dev.tensor.backend.events.variable.RenderOverlayEvent;
 import dev.tensor.misc.imp.Globals;
@@ -29,8 +30,17 @@ public abstract class GuiIngameMixin implements Globals {
     @Shadow
     protected abstract void renderInventorySlot(int slot, int width, int height, float partialTicks);
 
+    @Inject(method = "renderGameOverlay", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11;glColor4f(FFFF)V", ordinal = 0, shift = At.Shift.BEFORE))
+    public void tensor_onRenderGameOverlayInvoke(float partialTicks, boolean flag, int x, int y, CallbackInfo ci) {
+        if (this.failsNullCheck() || this.getInGameGUI() == null) {
+            return;
+        }
+
+        EventCache.getCachedEvent(PreRender2DEvent.class).call(false);
+    }
+
     @Inject(method = "renderGameOverlay", at = @At("TAIL"))
-    public void tensor_onRenderGameOverlay(float partialTicks, boolean flag, int x, int y, CallbackInfo ci) {
+    public void tensor_onRenderGameOverlayTail(float partialTicks, boolean flag, int x, int y, CallbackInfo ci) {
         if (this.failsNullCheck() || this.getInGameGUI() == null) {
             return;
         }

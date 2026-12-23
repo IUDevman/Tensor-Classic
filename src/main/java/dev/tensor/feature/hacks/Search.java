@@ -95,9 +95,10 @@ public final class Search extends Render3DHack {
             "Portal® Draws tracers to portals.",
             "Custom® Draws tracers to defined blocks in the Custom Tracers List.",
     });
+    public final BooleanSetting flatTracers = new BooleanSetting("2D Tracers", true, "Renders tracers as flat 2D renders.");
     public final BooleanSetting mergerPortalTracers = new BooleanSetting("Merge Portal Tracers", true, "Enable to merge together tracers going to portals. Must have tracers enabled with search for portals.");
     public final BlockListSetting customTracers = new BlockListSetting("Custom Tracers List", new BlockList(BlockList.CUSTOM()), "Set types of blocks to draw tracers to. Must be in the Custom Block List to render!");
-    public final IntegerSetting tracerWidth = new IntegerSetting("Tracers Width", 1, 1, 5, "None", "How thick the tracer lines should be.");
+    public final IntegerSetting tracerWidth = new IntegerSetting("Tracers Width", 2, 1, 5, "None", "How thick the tracer lines should be.");
     public final IntegerSetting tracerAlpha = new IntegerSetting("Tracers Alpha", 255, 0, 255, "None", "How transparent the tracer lines should be.");
     public final ColorSetting searchColor = new ColorSetting("Search Color", Color.CYAN, "Sets the default color of block renders.");
     public final ColorSetting chestColor = new ColorSetting("Chest Color", Color.ORANGE, "Sets the color of chests renders.");
@@ -165,7 +166,7 @@ public final class Search extends Render3DHack {
 
     @SuppressWarnings("unused")
     private final EventAction<ViewBobEvent> viewBobEventAction = this.addHackEventAction(new EventAction<>(ViewBobEvent.class, event -> {
-        if (!this.tracers.getValue().equals(TracerMode.None) && this.hasTracers) {
+        if (!this.flatTracers.getValue() && !this.tracers.getValue().equals(TracerMode.None) && this.hasTracers) {
             event.cancel();
         }
     }));
@@ -276,7 +277,7 @@ public final class Search extends Render3DHack {
 
         if (this.mergerPortalTracers.getValue() && !this.tracers.getValue().equals(TracerMode.None) && this.portalHunter != null && !this.portalHunter.isEmpty()) {
             this.hasTracers = true;
-            this.portalHunter.renderAll(this.portalColor.getValueRainbow(), this.tracerAlpha.getValue(), this.tracerWidth.getValue());
+            this.portalHunter.renderAll(this.portalColor.getValueRainbow(), this.tracerAlpha.getValue(), this.tracerWidth.getValue(), this.flatTracers.getValue());
         }
     }
 
@@ -465,11 +466,11 @@ public final class Search extends Render3DHack {
 
         if (!this.tracers.getValue().equals(TracerMode.None) && (!this.mergerPortalTracers.getValue() || blockCoords.block.blockID != Block.portal.blockID)) {
             if (this.tracers.getValue().equals(TracerMode.Custom) && this.customTracers.containsBlock(blockCoords.block)) {
-                this.drawTracer(rx + (dx / 2), ry + (dy / 2), rz + (dz / 2), this.tracerWidth.getValue(), color, this.tracerAlpha.getValue());
+                this.renderTracer(rx + (dx / 2), ry + (dy / 2), rz + (dz / 2), this.tracerWidth.getValue(), color, this.tracerAlpha.getValue());
             } else if (this.tracers.getValue().equals(TracerMode.All)) {
-                this.drawTracer(rx + (dx / 2), ry + (dy / 2), rz + (dz / 2), this.tracerWidth.getValue(), color, this.tracerAlpha.getValue());
+                this.renderTracer(rx + (dx / 2), ry + (dy / 2), rz + (dz / 2), this.tracerWidth.getValue(), color, this.tracerAlpha.getValue());
             } else if (this.tracers.getValue().equals(TracerMode.Portal) && blockCoords.block.blockID == Block.portal.blockID) {
-                this.drawTracer(rx + (dx / 2), ry + (dy / 2), rz + (dz / 2), this.tracerWidth.getValue(), color, this.tracerAlpha.getValue());
+                this.renderTracer(rx + (dx / 2), ry + (dy / 2), rz + (dz / 2), this.tracerWidth.getValue(), color, this.tracerAlpha.getValue());
             }
         }
 
@@ -539,6 +540,15 @@ public final class Search extends Render3DHack {
                 this.drawFillBox(rx, ry, rz, mx, my, mz, new Color(color.getRed(), color.getGreen(), color.getBlue(), this.fillAlpha.getValue()));
                 this.drawOutlineBox(rx, ry, rz, mx, my, mz, this.lineWidth.getValue(), color);
                 break;
+        }
+    }
+
+    private void renderTracer(double x, double y, double z, int width, Color color, int alpha) {
+        if (this.flatTracers.getValue()) {
+            this.getFlatTracerManager().addFlatTracer(x, y, z, new Color(color.getRed(), color.getGreen(), color.getBlue(), alpha), width);
+
+        } else {
+            this.drawTracer(x, y, z, width, color, alpha);
         }
     }
 

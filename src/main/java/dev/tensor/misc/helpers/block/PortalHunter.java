@@ -39,8 +39,8 @@ public final class PortalHunter implements Globals {
         }
     }
 
-    public void renderAll(Color color, int alpha, int lineWidth) {
-        this.portalGroups.forEach(portalGroup -> portalGroup.render(color, alpha, lineWidth));
+    public void renderAll(Color color, int alpha, int lineWidth, boolean flat) {
+        this.portalGroups.forEach(portalGroup -> portalGroup.render(color, alpha, lineWidth, flat));
     }
 
     private static class PortalGroup implements Render3D {
@@ -83,12 +83,17 @@ public final class PortalHunter implements Globals {
             return false;
         }
 
-        public void render(Color color, int alpha, int lineWidth) {
+        public void render(Color color, int alpha, int lineWidth, boolean flat) {
             double centerX = this.minX + ((double) (this.maxX - this.minX) / 2);
             double centerY = this.minY + ((double) (this.maxY - this.minY) / 2);
             double centerZ = this.minZ + ((double) (this.maxZ - this.minZ) / 2);
 
-            this.drawTracer(centerX - RenderManager.renderPosX, centerY - RenderManager.renderPosY, centerZ - RenderManager.renderPosZ, lineWidth, color, alpha);
+            if (flat) {
+                this.getFlatTracerManager().addFlatTracer(centerX - RenderManager.renderPosX, centerY - RenderManager.renderPosY, centerZ - RenderManager.renderPosZ, new Color(color.getRed(), color.getGreen(), color.getBlue(), alpha), lineWidth);
+
+            } else {
+                this.drawTracer(centerX - RenderManager.renderPosX, centerY - RenderManager.renderPosY, centerZ - RenderManager.renderPosZ, lineWidth, color, alpha);
+            }
         }
     }
 }
