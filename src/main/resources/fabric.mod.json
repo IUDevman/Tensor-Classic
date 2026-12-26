@@ -11,7 +11,7 @@
     "homepage": "https://github.com/IUDevman",
     "sources": "https://github.com/IUDevman/Tensor-Classic"
   },
-  "license": "Closed_Source",
+  "license": "MIT",
   "icon": "assets/tensorclassic/icon.png",
   "environment": "*",
   "entrypoints": {

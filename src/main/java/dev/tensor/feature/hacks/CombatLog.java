@@ -85,7 +85,6 @@ public final class CombatLog extends Hack implements Render2D {
             if (this.mode.getValue().equals(Mode.Health_No_Food) && this.isOutOfFood()) {
                 this.disconnect();
             }
-
         }
     }
 
