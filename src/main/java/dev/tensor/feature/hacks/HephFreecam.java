@@ -42,6 +42,7 @@ public final class HephFreecam extends Hack {
         return true;
     }
 
+    public final BooleanSetting savePosition = new BooleanSetting("Save Freecam Position", false, "Enable to return back to your previous freecam position after toggle.");
     public final BooleanSetting copyPlayer = new BooleanSetting("Copy Player Model", true, "Spawns a fake player copy of you when the hack is enabled.") {
 
         @Override
@@ -80,14 +81,21 @@ public final class HephFreecam extends Hack {
     public final IntegerSetting horizontalSpeed = new IntegerSetting("Horizontal Speed", 10, 1, 40, "Blocks Per Second", "Horizontal (forward) freecam speed.");
     public final IntegerSetting verticalSpeed = new IntegerSetting("Vertical Speed", 8, 1, 40, "Blocks Per Second", "Vertical (up/down) freecam speed.");
 
+    //Position and rotation of player before enabling
     public double oldX;
     public double oldY;
     public double oldZ;
-
     public float oldYaw;
-    private float oldPitch;
+    public float oldPitch;
 
     private boolean isThirdPerson;
+
+    //Position and rotation of player in freecam before disabling
+    private double savedX;
+    private double savedY;
+    private double savedZ;
+    private float savedPitch;
+    private float savedYaw;
 
     public EntityPlayer fakePlayer = null;
 
@@ -109,12 +117,24 @@ public final class HephFreecam extends Hack {
             this.getPlayer().motionX = 0;
             this.getPlayer().motionY = 0;
             this.getPlayer().motionZ = 0;
+
+            if (this.savePosition.getValue() && this.checkSavedFreecamPosition()) {
+                this.getPlayer().setPositionAndRotation(this.savedX, this.savedY, this.savedZ, this.savedYaw, this.savedPitch);
+            }
         }
     }
 
     @Override
     public void onDisable(boolean isNull) {
         if (!isNull) {
+            if (this.savePosition.getValue()) {
+                this.savedX = this.getPlayer().posX;
+                this.savedY = this.getPlayer().posY;
+                this.savedZ = this.getPlayer().posZ;
+                this.savedPitch = this.getPlayer().rotationPitch;
+                this.savedYaw = this.getPlayer().rotationYaw;
+            }
+
             this.getPlayer().noClip = false;
             this.getPlayer().motionX = 0;
             this.getPlayer().motionY = 0;
@@ -220,6 +240,12 @@ public final class HephFreecam extends Hack {
             event.cancel();
         }
     }));
+
+    private boolean checkSavedFreecamPosition() {
+        double distance = this.getDistance(this.getPlayer().posX - this.savedX, this.getPlayer().posY - this.savedY, this.getPlayer().posZ - this.savedZ);
+
+        return !(distance >= this.getMaxXZForRenderDistance());
+    }
 
     private boolean isInSelectionResult(MovingObjectPosition position) {
         boolean inX = false;
