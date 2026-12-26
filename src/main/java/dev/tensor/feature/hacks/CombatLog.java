@@ -7,8 +7,8 @@ import dev.tensor.misc.event.EventAction;
 import dev.tensor.misc.imp.hack.Category;
 import dev.tensor.misc.imp.hack.Hack;
 import dev.tensor.misc.imp.render.Render2D;
-import dev.tensor.misc.imp.setting.settings.DoubleSetting;
 import dev.tensor.misc.imp.setting.settings.EnumSetting;
+import dev.tensor.misc.imp.setting.settings.IntegerSetting;
 import net.minecraft.src.*;
 
 import java.awt.*;
@@ -28,7 +28,7 @@ public final class CombatLog extends Hack implements Render2D {
             "Health® Logs out if below a defined health.",
             "Health No Food® Logs out if below a defined health and no food is in the inventory for AutoEat."
     });
-    public final DoubleSetting health = new DoubleSetting("Min Health", 4.0, 0.5, 10.0, 1, "1/2 Hearts", "The maximum health required to log out.");
+    public final IntegerSetting health = new IntegerSetting("Min Health", 8, 1, 20, "1/2 Hearts", "The maximum health required to log out.");
     public final EnumSetting type = new EnumSetting("Type", Type.Disconnect, new String[]{
             "This is how the player leaves the game.",
             "Disconnect® Standard disconnect packet. Can sometimes bug relogging.",
@@ -78,7 +78,6 @@ public final class CombatLog extends Hack implements Render2D {
         if (this.getPlayer().health <= this.health.getValue()) {
 
             if (this.mode.getValue().equals(Mode.Health)) {
-                System.out.println("1");
                 this.disconnect();
                 return;
             }
