@@ -349,46 +349,28 @@ public interface Globals {
         return this.getPlayer().motionX != 0 || this.getPlayer().motionZ != 0;
     }
 
-    default void setPlayerFlyingSpeed(double moveSpeed) {
+    default void setPlayerFlyingHorizontalSpeed(double hSpeed) {
+        if (hSpeed == 0.0) {
+            this.getPlayer().motionX = 0;
+            this.getPlayer().motionZ = 0;
+            return;
+        }
+
         float yaw = this.getPlayer().rotationYaw;
+        float forward = this.getPlayer().movementInput.moveForward;
+        float strafe = this.getPlayer().movementInput.moveStrafe;
 
-        float strafeSpeed = this.getPlayer().movementInput.moveStrafe;
-        float forwardSpeed = this.getPlayer().movementInput.moveForward;
-
-        if (forwardSpeed != 0.0F) {
-
-            if (strafeSpeed > 0.0F) {
-                yaw += ((forwardSpeed > 0.0F) ? -45 : 45);
-
-            } else if (strafeSpeed < 0.0F) {
-                yaw += ((forwardSpeed > 0.0F) ? 45 : -45);
-
-            }
-
-            strafeSpeed = 0.0F;
-
-            if (forwardSpeed > 0.0F) {
-                forwardSpeed = 1.0F;
-
-            } else if (forwardSpeed < 0.0F) {
-                forwardSpeed = -1.0F;
-
-            }
+        if (forward != 0 && strafe != 0) {
+            forward *= 0.7071F;
+            strafe *= 0.7071F;
         }
 
-        if (strafeSpeed > 0.0F) {
-            strafeSpeed = 1.0F;
+        double rad = Math.toRadians(yaw + 90.0F);
+        double cos = Math.cos(rad);
+        double sin = Math.sin(rad);
 
-        } else if (strafeSpeed < 0.0F) {
-            strafeSpeed = -1.0F;
-
-        }
-
-        double motionX = Math.cos(Math.toRadians((yaw + 90.0F)));
-        double motionZ = Math.sin(Math.toRadians((yaw + 90.0F)));
-
-        this.getPlayer().motionX = forwardSpeed * moveSpeed * motionX + strafeSpeed * moveSpeed * motionZ;
-        this.getPlayer().motionZ = forwardSpeed * moveSpeed * motionZ - strafeSpeed * moveSpeed * motionX;
+        this.getPlayer().motionX = (forward * cos + strafe * sin) * hSpeed;
+        this.getPlayer().motionZ = (forward * sin - strafe * cos) * hSpeed;
     }
 
     default String getWaypointServerName() {

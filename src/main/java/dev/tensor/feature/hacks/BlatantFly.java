@@ -5,7 +5,6 @@ import dev.tensor.misc.event.EventAction;
 import dev.tensor.misc.imp.hack.Category;
 import dev.tensor.misc.imp.hack.Hack;
 import dev.tensor.misc.imp.setting.settings.IntegerSetting;
-import org.lwjgl.input.Keyboard;
 
 /**
  * @author Hoosiers
@@ -23,33 +22,38 @@ import org.lwjgl.input.Keyboard;
 @Hack.Info(name = "BlatantFly", category = Category.Movement, description = "Allows the player to fly. Not for servers with anticheat.")
 public final class BlatantFly extends Hack {
 
-    public final IntegerSetting speed = new IntegerSetting("Speed", 10, 1, 20, "Blocks Per Second", "How fast you should fly.");
+    public final IntegerSetting horizontalSpeed = new IntegerSetting("Horizontal Speed", 10, 1, 40, "Blocks Per Second", "Horizontal (forward) flight speed.");
+    public final IntegerSetting verticalSpeed = new IntegerSetting("Vertical Speed", 8, 1, 40, "Blocks Per Second", "Vertical (up/down) flight speed.");
 
     @Override
     public void onClientTick() {
         this.getPlayer().onGround = true;
 
-        this.getPlayer().motionY = 0;
+        this.getPlayer().motionY = 0.0;
 
         if (this.getMinecraft().currentScreen != null) {
-            InventoryMove inventoryMove = this.getHackManager().getHack(InventoryMove.class);
-
-            if (!(inventoryMove.isEnabled() && !inventoryMove.shouldNotMove())) {
-                this.setPlayerFlyingSpeed(0.0D);
+            InventoryMove invMove = this.getHackManager().getHack(InventoryMove.class);
+            if (invMove == null || !invMove.isEnabled() || invMove.shouldNotMove()) {
+                this.setPlayerFlyingHorizontalSpeed(0.0);
                 return;
             }
         }
 
-        if (Keyboard.isKeyDown(this.getMinecraft().gameSettings.keyBindJump.keyCode)) {
-            this.getPlayer().motionY += (this.speed.getValue() / 10.0D);
-        } else if (Keyboard.isKeyDown(this.getMinecraft().gameSettings.keyBindSneak.keyCode)) {
-            this.getPlayer().motionY -= (this.speed.getValue() / 10.0D);
+        float hSpeed = horizontalSpeed.getValue() / 20.0F;
+        float vSpeed = verticalSpeed.getValue() / 20.0F;
+
+        if (this.getPlayer().movementInput.jump) {
+            this.getPlayer().motionY += vSpeed;
+
+        } else if (this.getPlayer().movementInput.sneak) {
+            this.getPlayer().motionY -= vSpeed;
         }
 
         if (this.isPlayerMoving2D()) {
-            this.setPlayerFlyingSpeed((this.speed.getValue() / 10.0D));
+            this.setPlayerFlyingHorizontalSpeed(hSpeed);
+
         } else {
-            this.setPlayerFlyingSpeed(0.0D);
+            this.setPlayerFlyingHorizontalSpeed(0.0);
         }
     }
 
