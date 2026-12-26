@@ -134,6 +134,10 @@ public final class CapeManager implements Manager {
     }
 
     public boolean isCapedPlayer(String name) {
+        if (this.getPlayer().username.equalsIgnoreCase(name)) {
+            return true;
+        }
+
         return this.getCapedPlayers().contains(name.toLowerCase());
     }
 
