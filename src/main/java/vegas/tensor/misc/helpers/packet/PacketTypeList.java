@@ -86,8 +86,8 @@ public final class PacketTypeList {
 
         String[] pooledString = string.split("_");
 
-        for (int i = 0; i < pooledString.length; i++) {
-            this.addToPacketList(pooledString[i]);
+        for (String string1 : pooledString) {
+            this.addToPacketList(string1);
         }
     }
 

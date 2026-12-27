@@ -59,9 +59,7 @@ public final class Chams extends Hack {
     }));
 
     @SuppressWarnings("unused")
-    private final EventAction<ChangeWorldEvent> changeWorldEventAction = this.addHackEventAction(new EventAction<>(ChangeWorldEvent.class, event -> {
-        this.resetEntityCache();
-    }));
+    private final EventAction<ChangeWorldEvent> changeWorldEventAction = this.addHackEventAction(new EventAction<>(ChangeWorldEvent.class, event -> this.resetEntityCache()));
 
     private boolean shouldRenderChams(Entity entity) {
         if (this.cached_Entity_IDs.contains(entity.entityId)) {

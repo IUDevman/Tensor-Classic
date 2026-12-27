@@ -180,7 +180,6 @@ public final class NetClientHandlerMixin implements Globals {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
             this.netManager.networkShutdown("disconnect.genericReason", "Internal client error: " + e);
         }
 

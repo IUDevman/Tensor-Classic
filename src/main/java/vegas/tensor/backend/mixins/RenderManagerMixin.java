@@ -63,7 +63,7 @@ public final class RenderManagerMixin implements Render3D {
         });
     }
 
-    @Inject(method = "renderEntity", at = @At("TAIL"), cancellable = true)
+    @Inject(method = "renderEntity", at = @At("TAIL"))
     public void tensor_onRenderEntityTail(Entity entity, float partialTicks, CallbackInfo ci) {
         if (this.failsNullCheck()) {
             return;

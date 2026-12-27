@@ -159,7 +159,7 @@ public final class WaypointListSettingButton implements ButtonSetting {
 
         this.waypointSettingObjects.forEach(waypointSettingObject -> waypointSettingObject.render(tensorGUI, fillColor, selectedFillColor, outLineColor));
 
-        if (this.waypointSettingObjects.size() * 55 < this.getHeight() - -this.tensorGUI.titleBoxHeight - 57) {
+        if (this.waypointSettingObjects.size() * 55 < this.getHeight() + this.tensorGUI.titleBoxHeight - 57) {
             this.drawRectangle(this.getPosX(), this.getPosY() + this.tensorGUI.titleBoxHeight + 57 + (this.waypointSettingObjects.size() * 55), this.getPosX() + this.getWidth(), this.getPosY() + this.getHeight(), fillColor.getRGB());
         }
 
@@ -539,16 +539,14 @@ public final class WaypointListSettingButton implements ButtonSetting {
         if (yValue) {
             if (value > 128) {
                 return 128;
-            } else if (value < 0) {
-                return 0;
-            } else return value;
+
+            } else return Math.max(value, 0);
         }
 
         if (value > 30000000) {
             return 30000000;
-        } else if (value < -30000000) {
-            return -30000000;
-        } else return value;
+
+        } else return Math.max(value, -30000000);
     }
 
     private void addNewWaypoint() {
@@ -608,11 +606,7 @@ public final class WaypointListSettingButton implements ButtonSetting {
 
                 int value = this.scrollY.getValue() + 55;
 
-                if (value < 0) {
-                    this.scrollY.setValue(value);
-                } else {
-                    this.scrollY.setValue(0);
-                }
+                this.scrollY.setValue(Math.min(value, 0));
             }
         }
     }

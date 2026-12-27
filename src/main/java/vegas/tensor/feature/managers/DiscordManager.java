@@ -114,6 +114,7 @@ public final class DiscordManager implements Manager {
         this.updateTimeMS = updateTimeMS;
     }
 
+    @SuppressWarnings("BusyWait")
     private void loadInstance() {
         this.rpc = new DiscordRpc();
 

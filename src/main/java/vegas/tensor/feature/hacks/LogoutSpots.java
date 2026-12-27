@@ -108,9 +108,7 @@ public final class LogoutSpots extends Render3DHack {
     }
 
     @SuppressWarnings("unused")
-    private final EventAction<ChangeWorldEvent> changeWorldEventAction = this.addHackEventAction(new EventAction<>(ChangeWorldEvent.class, event -> {
-        this.clearLogoutSpots();
-    }));
+    private final EventAction<ChangeWorldEvent> changeWorldEventAction = this.addHackEventAction(new EventAction<>(ChangeWorldEvent.class, event -> this.clearLogoutSpots()));
 
     @SuppressWarnings("unused")
     private final EventAction<PlayerJoinLeaveWorldEvent> playerJoinLeaveWorldEventAction = this.addHackEventAction(new EventAction<>(PlayerJoinLeaveWorldEvent.class, event -> {

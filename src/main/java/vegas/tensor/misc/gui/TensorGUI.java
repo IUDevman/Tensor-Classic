@@ -676,24 +676,18 @@ public final class TensorGUI extends GuiScreen implements Render2D, Hoverable {
     //this resets the list of spammer files when the file list is updated outside the GUI.
     //Probably better ways to do this, but I'm lazy...
     public void resetGlobalSpammerGUI() {
-        this.categoryElements.forEach(categoryElement -> {
+        this.categoryElements.forEach(categoryElement -> categoryElement.hackElements.forEach(hackElement -> hackElement.settingElements.forEach(settingElement -> {
 
-            categoryElement.hackElements.forEach(hackElement -> {
+            if (settingElement instanceof ButtonSettingElement) {
+                ButtonSettingElement element = ((ButtonSettingElement) settingElement);
 
-                hackElement.settingElements.forEach(settingElement -> {
+                if (element.button instanceof SpammerListSettingButton) {
+                    SpammerListSettingButton button = ((SpammerListSettingButton) element.button);
 
-                    if (settingElement instanceof ButtonSettingElement) {
-                        ButtonSettingElement element = ((ButtonSettingElement) settingElement);
-
-                        if (element.button instanceof SpammerListSettingButton) {
-                            SpammerListSettingButton button = ((SpammerListSettingButton) element.button);
-
-                            button.loadOrResetSpammerList();
-                        }
-                    }
-                });
-            });
-        });
+                    button.loadOrResetSpammerList();
+                }
+            }
+        })));
     }
 
     private boolean shouldRenderDescription() {

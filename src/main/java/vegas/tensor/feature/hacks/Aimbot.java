@@ -182,13 +182,11 @@ public final class Aimbot extends Render3DHack {
 
         List<Map.Entry<EntityRayCastHelper, Double>> entryList = new ArrayList<>(entitiesToTarget.entrySet());
 
-        switch ((Sort) this.sort.getValue()) {
-            case Health:
-                entryList.sort(Comparator.comparing(entityDoubleEntry -> 20 - entityDoubleEntry.getKey().getEntity().heartsLife));
-                break;
-            default:
-                entryList.sort(Map.Entry.comparingByValue());
-                break;
+        if (this.sort.getValue().equals(Sort.Health)) {
+            entryList.sort(Comparator.comparing(entityDoubleEntry -> 20 - entityDoubleEntry.getKey().getEntity().heartsLife));
+
+        } else {
+            entryList.sort(Map.Entry.comparingByValue());
         }
 
         Map.Entry<EntityRayCastHelper, Double> result = entryList.stream().findFirst().orElse(null);

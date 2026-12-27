@@ -37,10 +37,7 @@ public final class TensorChatGUI implements Render2D {
 
         ArrayList<String> parsedWords = new ArrayList<>();
 
-        for (int i = 0; i < wordsX.length; i++) {
-
-            String value = wordsX[i];
-
+        for (String value : wordsX) {
             value = value.replace(" ", "");
 
             if (!value.equalsIgnoreCase("")) {

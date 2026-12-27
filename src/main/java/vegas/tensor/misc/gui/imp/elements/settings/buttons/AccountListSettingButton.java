@@ -147,7 +147,7 @@ public final class AccountListSettingButton implements ButtonSetting {
 
         int accountHeight = this.getAccountListHeight();
 
-        if (accountHeight < this.getHeight() - -this.tensorGUI.titleBoxHeight - 45) {
+        if (accountHeight < this.getHeight() + this.tensorGUI.titleBoxHeight - 45) {
             this.drawRectangle(this.getPosX(), this.getPosY() + this.tensorGUI.titleBoxHeight + 45 + accountHeight, this.getPosX() + this.getWidth(), this.getPosY() + this.getHeight(), fillColor.getRGB());
         }
 
@@ -495,11 +495,7 @@ public final class AccountListSettingButton implements ButtonSetting {
 
                 int value = this.scrollY.getValue() + object.getHeight() + object.getPasswordHeight();
 
-                if (value < 0) {
-                    this.scrollY.setValue(value);
-                } else {
-                    this.scrollY.setValue(0);
-                }
+                this.scrollY.setValue(Math.min(value, 0));
             }
         }
     }

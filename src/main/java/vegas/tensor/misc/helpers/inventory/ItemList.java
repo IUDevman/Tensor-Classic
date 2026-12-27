@@ -92,9 +92,7 @@ public final class ItemList implements Globals {
 
         String[] pooled = toLoad.split("_");
 
-        for (int i = 0; i < pooled.length; i++) {
-            String toConvert = pooled[i];
-
+        for (String toConvert : pooled) {
             if (toConvert == null || toConvert.isEmpty()) {
                 continue;
             }

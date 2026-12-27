@@ -32,9 +32,7 @@ public final class HackDescription implements GUIDescription {
 
             String toAdd = "";
 
-            for (int i = 0; i < split.length; i++) {
-                String chunk = split[i];
-
+            for (String chunk : split) {
                 int lengthPre = toAdd.isEmpty() ? 0 : this.stringWidth(toAdd);
                 int lengthChunk = this.stringWidth(chunk);
 

@@ -392,15 +392,12 @@ public final class ColorSettingButton implements ButtonSetting, DraggableButtonS
     private LinkedHashMap<ColorSetting, Hack> getAllHackColors() {
         LinkedHashMap<ColorSetting, Hack> toReturn = new LinkedHashMap<>();
 
-        this.getHackManager().getHacks().forEach(hack -> {
+        this.getHackManager().getHacks().forEach(hack -> hack.getSettings().forEach(setting -> {
 
-            hack.getSettings().forEach(setting -> {
-
-                if (setting instanceof ColorSetting && setting != this.colorSettingElement.colorSetting) {
-                    toReturn.put((ColorSetting) setting, hack);
-                }
-            });
-        });
+            if (setting instanceof ColorSetting && setting != this.colorSettingElement.colorSetting) {
+                toReturn.put((ColorSetting) setting, hack);
+            }
+        }));
 
         return toReturn;
     }

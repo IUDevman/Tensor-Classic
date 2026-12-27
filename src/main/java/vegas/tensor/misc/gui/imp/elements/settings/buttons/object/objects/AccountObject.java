@@ -203,11 +203,7 @@ public final class AccountObject implements ButtonSettingObject {
 
             int value = this.scrollY.getValue() + accountPasswordObject.getHeight();
 
-            if (value < 0) {
-                this.scrollY.setValue(value);
-            } else {
-                this.scrollY.setValue(0);
-            }
+            this.scrollY.setValue(Math.min(value, 0));
         }
     }
 

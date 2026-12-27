@@ -94,7 +94,7 @@ public final class BetaFix {
     }
 
     private static String clean(String str) {
-        return str.replaceAll("\n", "").replaceAll(" ", "");
+        return str.replace("\n", "").replace(" ", "");
     }
 
     private static String httpGet(String url) throws IOException {

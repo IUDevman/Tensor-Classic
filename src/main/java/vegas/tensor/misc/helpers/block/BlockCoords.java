@@ -189,7 +189,7 @@ public final class BlockCoords implements Globals {
     private boolean isThisADudBlock() {
         int ourBlockID = this.block.blockID;
 
-        if (ourBlockID == Block.sapling.blockID
+        return ourBlockID == Block.sapling.blockID
                 || (ourBlockID > Block.pistonStickyBase.blockID && ourBlockID < Block.pistonBase.blockID)
                 || ourBlockID == Block.pistonExtension.blockID
                 || (ourBlockID > Block.cloth.blockID && ourBlockID < Block.blockGold.blockID)
@@ -203,12 +203,7 @@ public final class BlockCoords implements Globals {
                 || ourBlockID == Block.torchRedstoneIdle.blockID
                 || ourBlockID == Block.torchRedstoneActive.blockID
                 || ourBlockID == Block.button.blockID
-                || ourBlockID == Block.cake.blockID) {
-
-            return true;
-        }
-
-        return false;
+                || ourBlockID == Block.cake.blockID;
     }
 
     private boolean hasSameCoordinates(int selfX, int selfY, int selfZ, BlockCoords toCompare) {
@@ -220,11 +215,7 @@ public final class BlockCoords implements Globals {
             return false;
         }
 
-        if (selfZ != toCompare.z) {
-            return false;
-        }
-
-        return true;
+        return selfZ == toCompare.z;
     }
 
     public boolean hasNoFaces() {

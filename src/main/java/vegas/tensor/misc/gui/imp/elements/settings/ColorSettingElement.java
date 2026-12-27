@@ -232,7 +232,7 @@ public final class ColorSettingElement extends SettingElement implements KeyPres
 
         if (key == Keyboard.KEY_RETURN) {
 
-            if (this.value.equals("")) {
+            if (this.value.isEmpty()) {
                 this.clearSearching();
                 return;
             }
@@ -253,7 +253,7 @@ public final class ColorSettingElement extends SettingElement implements KeyPres
         }
 
         if (key == Keyboard.KEY_BACK) {
-            if (this.value.length() < 1) return;
+            if (this.value.isEmpty()) return;
             this.value = this.value.substring(0, this.value.length() - 1);
             return;
         }

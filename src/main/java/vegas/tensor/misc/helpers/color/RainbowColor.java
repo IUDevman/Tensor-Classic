@@ -37,6 +37,7 @@ public final class RainbowColor {
     private static long SLEEP_TIME = DEFAULT_SLEEP_TIME;
     private static int INCREMENT_STEP = DEFAULT_INCREMENT_STEP;
 
+    @SuppressWarnings("BusyWait")
     private static final Thread INCREMENT_THREAD = new Thread(() -> {
         while (true) {
             try {

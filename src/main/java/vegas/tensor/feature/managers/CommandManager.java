@@ -130,10 +130,7 @@ public final class CommandManager implements Manager {
 
             ArrayList<String> PARSED_ARGS_1 = new ArrayList<>();
 
-            for (int i = 0; i < ARGS_X.length; i++) {
-
-                String value = ARGS_X[i];
-
+            for (String value : ARGS_X) {
                 value = value.replace(" ", "");
 
                 if (!value.equalsIgnoreCase("")) {
@@ -145,40 +142,37 @@ public final class CommandManager implements Manager {
 
             AtomicBoolean HAS_DISPATCHED = new AtomicBoolean(false);
 
-            this.getCommands().forEach(command -> {
+            this.getCommands().forEach(command -> Arrays.stream(command.getAcceptedNames()).forEach(acceptedName -> {
 
-                Arrays.stream(command.getAcceptedNames()).forEach(acceptedName -> {
+                if (acceptedName.equalsIgnoreCase(ARGS_1[0])) {
 
-                    if (acceptedName.equalsIgnoreCase(ARGS_1[0])) {
+                    if (command.shouldParseFullMessage()) {
+                        String pre = ARGS_1[0] + " ";
+                        String message = ARGS;
 
-                        if (command.shouldParseFullMessage()) {
-                            String pre = ARGS_1[0] + " ";
-                            String message = ARGS;
+                        if (message.length() > pre.length() + 1) {
+                            message = message.substring(pre.length() + 1);
 
-                            if (message.length() > pre.length() + 1) {
-                                message = message.substring(pre.length() + 1);
-
-                                if (!message.isEmpty()) {
-                                    command.onCommand(message);
-                                } else {
-                                    this.sendClientMessageWithHeader(ChatColor.RED.text() + this.getName() + ": Failed to dispatch command '" + ChatColor.AQUA.text() + command.getName() + ChatColor.RED.text() + "' (no message inputted)!");
-                                }
+                            if (!message.isEmpty()) {
+                                command.onCommand(message);
                             } else {
                                 this.sendClientMessageWithHeader(ChatColor.RED.text() + this.getName() + ": Failed to dispatch command '" + ChatColor.AQUA.text() + command.getName() + ChatColor.RED.text() + "' (no message inputted)!");
                             }
-
-                            HAS_DISPATCHED.set(true);
-
                         } else {
-                            String[] COMMAND_ARGS = Arrays.copyOfRange(ARGS_1, 1, ARGS_1.length);
-
-                            command.onCommand(COMMAND_ARGS);
-
-                            HAS_DISPATCHED.set(true);
+                            this.sendClientMessageWithHeader(ChatColor.RED.text() + this.getName() + ": Failed to dispatch command '" + ChatColor.AQUA.text() + command.getName() + ChatColor.RED.text() + "' (no message inputted)!");
                         }
+
+                        HAS_DISPATCHED.set(true);
+
+                    } else {
+                        String[] COMMAND_ARGS = Arrays.copyOfRange(ARGS_1, 1, ARGS_1.length);
+
+                        command.onCommand(COMMAND_ARGS);
+
+                        HAS_DISPATCHED.set(true);
                     }
-                });
-            });
+                }
+            }));
 
             if (!HAS_DISPATCHED.get()) {
                 this.sendClientMessageWithHeader(ChatColor.RED.text() + this.getName() + ": Failed to dispatch command (no command found for '" + ChatColor.AQUA.text() + ARGS_1[0] + ChatColor.RED.text() + "')!");

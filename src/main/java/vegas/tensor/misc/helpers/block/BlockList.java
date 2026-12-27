@@ -79,8 +79,9 @@ public final class BlockList implements Globals {
 
         String[] pooledString = string.split("_");
 
-        for (int i = 0; i < pooledString.length; i++) {
-            int blockID = Integer.parseInt(pooledString[i]);
+        for (String s : pooledString) {
+            int blockID = Integer.parseInt(s);
+
             this.addToBlockList(blockID, checkReal);
         }
     }

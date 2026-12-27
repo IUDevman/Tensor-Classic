@@ -134,13 +134,11 @@ public final class CombatLog extends Hack implements Render2D {
 
         this.hasDisconnected = true;
 
-        switch ((Type) this.type.getValue()) {
-            case Kick:
-                this.sendPacketBypass(new Packet3Chat(""));
-                break;
-            default:
-                this.sendPacket(new Packet255KickDisconnect("Quitting"));
-                break;
+        if (this.type.getValue().equals(Type.Kick)) {
+            this.sendPacketBypass(new Packet3Chat(""));
+
+        } else {
+            this.sendPacket(new Packet255KickDisconnect("Quitting"));
         }
     }
 

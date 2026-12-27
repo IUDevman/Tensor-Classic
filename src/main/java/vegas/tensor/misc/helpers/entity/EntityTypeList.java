@@ -87,8 +87,8 @@ public final class EntityTypeList implements Globals {
 
         String[] pooledString = string.split("_");
 
-        for (int i = 0; i < pooledString.length; i++) {
-            this.addToEntityList(pooledString[i]);
+        for (String string1 : pooledString) {
+            this.addToEntityList(string1);
         }
     }
 

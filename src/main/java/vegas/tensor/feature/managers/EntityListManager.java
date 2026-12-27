@@ -36,7 +36,7 @@ public final class EntityListManager implements Manager {
             return;
         }
 
-        List entities = this.getWorld().loadedEntityList;
+        List<?> entities = this.getWorld().loadedEntityList;
 
         for (Object objectEntity : entities) {
             Entity entity = (Entity) objectEntity;

@@ -69,10 +69,7 @@ public final class AutoEat extends Hack {
         ArrayList<FoodSlot> overSlots = new ArrayList<>();
         ArrayList<FoodSlot> underSlots = new ArrayList<>();
 
-        for (int i = 0; i < foodSlots.size(); i++) {
-
-            FoodSlot foodSlot = foodSlots.get(i);
-
+        for (FoodSlot foodSlot : foodSlots) {
             int waste = (health + foodSlot.healthRestored) - this.maxHealth.getValue();
 
             if (waste >= 0) {

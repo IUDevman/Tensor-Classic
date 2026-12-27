@@ -95,17 +95,11 @@ public final class Waypoints extends Render3DHack {
                 boolean monolith = false;
 
                 switch ((Mode) this.renderMode.getValue()) {
-                    case None:
-                        renderBox = false;
-                        monolith = false;
-                        break;
                     case Monolith:
-                        renderBox = false;
                         monolith = true;
                         break;
                     case Prism:
                         renderBox = true;
-                        monolith = false;
                         break;
                 }
 

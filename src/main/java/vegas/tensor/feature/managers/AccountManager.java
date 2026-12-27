@@ -34,6 +34,7 @@ public final class AccountManager implements Manager {
 
     private boolean updated = false;
 
+    @SuppressWarnings("BusyWait")
     @Override
     public void onLoad(TensorLogger LOGGER) {
         Thread toLoad = new Thread(() -> {
@@ -297,11 +298,7 @@ public final class AccountManager implements Manager {
     }
 
     public void deleteAccount(String username) {
-        Account account = this.accounts.stream().filter(account1 -> account1.getUsername().equalsIgnoreCase(username)).findFirst().orElse(null);
-
-        if (account != null) {
-            this.deleteAccount(account);
-        }
+        this.accounts.stream().filter(account1 -> account1.getUsername().equalsIgnoreCase(username)).findFirst().ifPresent(this::deleteAccount);
     }
 
     public void deleteAccount(Account account) {

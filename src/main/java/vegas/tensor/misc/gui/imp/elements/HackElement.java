@@ -34,7 +34,7 @@ public final class HackElement implements Element {
 
     public PropertyElement propertyElement;
 
-    public ArrayList<SettingElement> settingElements = new ArrayList<>();
+    public final ArrayList<SettingElement> settingElements = new ArrayList<>();
 
     public HackElement(CategoryElement categoryElement, Hack hack, IntegerSetting x, IntegerSetting y, IntegerSetting scrollY, int posX, int posY) {
         this.categoryElement = categoryElement;

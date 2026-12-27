@@ -30,7 +30,7 @@ public abstract class GuiIngameMixin implements Globals {
     @Shadow
     protected abstract void renderInventorySlot(int slot, int width, int height, float partialTicks);
 
-    @Inject(method = "renderGameOverlay", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11;glColor4f(FFFF)V", ordinal = 0, shift = At.Shift.BEFORE))
+    @Inject(method = "renderGameOverlay", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11;glColor4f(FFFF)V", ordinal = 0, shift = At.Shift.BEFORE), remap = false)
     public void tensor_onRenderGameOverlayInvoke(float partialTicks, boolean flag, int x, int y, CallbackInfo ci) {
         if (this.failsNullCheck() || this.getInGameGUI() == null) {
             return;

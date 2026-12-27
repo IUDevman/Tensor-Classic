@@ -161,13 +161,11 @@ public final class KillAura extends Render3DHack {
 
         List<Map.Entry<Entity, Double>> entryList = new ArrayList<>(entitiesToKill.entrySet());
 
-        switch ((Sort) this.sort.getValue()) {
-            case Health:
-                entryList.sort(Comparator.comparing(entityDoubleEntry -> 20 - entityDoubleEntry.getKey().heartsLife));
-                break;
-            default:
-                entryList.sort(Map.Entry.comparingByValue());
-                break;
+        if (this.sort.getValue().equals(Sort.Health)) {
+            entryList.sort(Comparator.comparing(entityDoubleEntry -> 20 - entityDoubleEntry.getKey().heartsLife));
+
+        } else {
+            entryList.sort(Map.Entry.comparingByValue());
         }
 
         if (this.sort.getValue().equals(Sort.Multi)) {

@@ -30,7 +30,6 @@ public final class SpammerList implements Globals {
 
     private SpammerListSetting setting = null;
 
-    @SuppressWarnings("resource")
     public SpammerList(String clientPath) {
         this.findAndLoadFiles(clientPath, true);
     }
@@ -49,6 +48,7 @@ public final class SpammerList implements Globals {
         }
     }
 
+    @SuppressWarnings("resource")
     private void findAndLoadFiles(String clientPath, boolean clearCurrent) {
         this.spammerFileNames.clear();
         this.pathsToSpammerFiles.clear();
@@ -101,7 +101,9 @@ public final class SpammerList implements Globals {
     }
 
     private void loadSpammerFile(String path) throws IOException {
-        Scanner scanner = new Scanner(Paths.get(path));
+        Path found = Paths.get(path);
+
+        Scanner scanner = new Scanner(found);
 
         this.currentSpammerLines.clear();
 
@@ -109,7 +111,7 @@ public final class SpammerList implements Globals {
             this.currentSpammerLines.add(this.filterBlockedChars(scanner.nextLine()));
         }
 
-        String fileName = Paths.get(path).getFileName().toString();
+        String fileName = found.getFileName().toString();
 
         if (fileName.length() < 5) {
             return;

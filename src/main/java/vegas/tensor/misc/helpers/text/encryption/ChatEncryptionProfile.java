@@ -200,14 +200,13 @@ public final class ChatEncryptionProfile implements Globals {
                             left = input.substring(0, lLength == max ? rLength : lLength);
                             right = input.substring(lLength == max ? rLength : lLength);
 
-                            return right + left;
-
                         } else {
                             left = input.substring(0, max);
                             right = input.substring(max);
 
-                            return right + left;
                         }
+
+                        return right + left;
                     }
 
                 case One_Two_Inversion:

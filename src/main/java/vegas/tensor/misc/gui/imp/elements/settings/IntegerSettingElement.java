@@ -54,12 +54,12 @@ public final class IntegerSettingElement extends SettingElement implements KeyPr
 
     @Override
     public int getPosX() {
-        return getX().getValue().intValue() + getXPos();
+        return getX().getValue() + getXPos();
     }
 
     @Override
     public int getPosY() {
-        return getY().getValue().intValue() + getScrollY().getValue().intValue() + getYPos();
+        return getY().getValue() + getScrollY().getValue() + getYPos();
     }
 
     @Override
@@ -123,7 +123,7 @@ public final class IntegerSettingElement extends SettingElement implements KeyPr
 
         if (key == Keyboard.KEY_RETURN) {
 
-            if (this.value.equals("")) {
+            if (this.value.isEmpty()) {
                 this.setSearching(false);
                 return;
             }
@@ -146,7 +146,7 @@ public final class IntegerSettingElement extends SettingElement implements KeyPr
         }
 
         if (key == Keyboard.KEY_BACK) {
-            if (this.value.length() < 1) return;
+            if (this.value.isEmpty()) return;
             this.value = this.value.substring(0, this.value.length() - 1);
             return;
         }
