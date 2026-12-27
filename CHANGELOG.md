@@ -6,7 +6,7 @@
 
 ## Tensor r1.1.0
 
-**First Open Source version**  
+**First Open Source Version**  
 Released on November 22nd, 2026.
 
 ### New Features
