@@ -19,7 +19,7 @@ import vegas.tensor.misc.imp.Globals;
 public abstract class GuiConnectFailedMixin extends GuiScreen implements Globals {
 
     @Inject(method = "<init>", at = @At("TAIL"))
-    public void tensor_onInit(String string2, String objects, Object[] par3, CallbackInfo ci) {
+    public void tensor_onInit(String errorMessage, String errorDetail, Object[] errorDetails, CallbackInfo ci) {
         if (!this.isAutoReconnectEnabled()) {
             return;
         }
@@ -37,7 +37,7 @@ public abstract class GuiConnectFailedMixin extends GuiScreen implements Globals
     }
 
     @Inject(method = "drawScreen", at = @At("TAIL"))
-    public void tensor_onDrawScreen(int j, int f, float par3, CallbackInfo ci) {
+    public void tensor_onDrawScreen(int mouseX, int mouseY, float partialTicks, CallbackInfo ci) {
         if (!this.isAutoReconnectEnabled()) {
             CombatLog combatLog = this.getHackManager().getHack(CombatLog.class);
 

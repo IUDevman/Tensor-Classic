@@ -34,7 +34,7 @@ public abstract class ChunkProviderMixin implements Globals {
     private Map chunkMap;
 
     @Shadow
-    protected abstract Chunk worldObj(int i, int j);
+    protected abstract Chunk worldObj(int chunkX, int chunkY);
 
     @Shadow
     private IChunkProvider chunkProvider;
@@ -46,16 +46,16 @@ public abstract class ChunkProviderMixin implements Globals {
     private List chunkList;
 
     @Shadow
-    public abstract boolean chunkExists(int i, int j);
+    public abstract boolean chunkExists(int chunkX, int chunkY);
 
     @Shadow
-    public abstract void populate(IChunkProvider arg, int i, int j);
+    public abstract void populate(IChunkProvider provider, int chunkX, int chunkY);
 
     @Shadow
-    public abstract Chunk provideChunk(int i, int j);
+    public abstract Chunk provideChunk(int chunkX, int chunkY);
 
     @Inject(method = "prepareChunk", at = @At("HEAD"), cancellable = true)
-    public void tensor_prepareChunk(int i, int j, CallbackInfoReturnable<Chunk> cir) {
+    public void tensor_onPrepareChunk(int chunkX, int chunkY, CallbackInfoReturnable<Chunk> cir) {
         if (this.failsNullCheck()) {
             return;
         }
@@ -69,20 +69,20 @@ public abstract class ChunkProviderMixin implements Globals {
             return;
         }
 
-        int chunkID = ChunkCoordIntPair.chunkXZ2Int(i, j);
+        int chunkID = ChunkCoordIntPair.chunkXZ2Int(chunkX, chunkY);
 
         this.droppedChunksSet.remove(chunkID);
 
         Chunk newChunk = (Chunk) this.chunkMap.get(chunkID);
 
         if (newChunk == null) {
-            newChunk = this.worldObj(i, j);
+            newChunk = this.worldObj(chunkX, chunkY);
 
             if (newChunk == null) {
                 if (this.chunkProvider == null) {
                     newChunk = this.field_28064_b;
                 } else {
-                    newChunk = this.chunkProvider.provideChunk(i, j);
+                    newChunk = this.chunkProvider.provideChunk(chunkX, chunkY);
                 }
             }
 
@@ -94,20 +94,20 @@ public abstract class ChunkProviderMixin implements Globals {
                 newChunk.onChunkLoad();
             }
 
-            if (newChunk != null && !newChunk.isTerrainPopulated && this.chunkExists(i + 1, j + 1) && this.chunkExists(i, j + 1) && this.chunkExists(i + 1, j)) {
-                this.populate((IChunkProvider) this, i, j);
+            if (newChunk != null && !newChunk.isTerrainPopulated && this.chunkExists(chunkX + 1, chunkY + 1) && this.chunkExists(chunkX, chunkY + 1) && this.chunkExists(chunkX + 1, chunkY)) {
+                this.populate((IChunkProvider) this, chunkX, chunkY);
             }
 
-            if (this.chunkExists(i - 1, j) && !this.provideChunk(i - 1, j).isTerrainPopulated && this.chunkExists(i - 1, j + 1) && this.chunkExists(i, j + 1) && this.chunkExists(i - 1, j)) {
-                this.populate((IChunkProvider) this, i - 1, j);
+            if (this.chunkExists(chunkX - 1, chunkY) && !this.provideChunk(chunkX - 1, chunkY).isTerrainPopulated && this.chunkExists(chunkX - 1, chunkY + 1) && this.chunkExists(chunkX, chunkY + 1) && this.chunkExists(chunkX - 1, chunkY)) {
+                this.populate((IChunkProvider) this, chunkX - 1, chunkY);
             }
 
-            if (this.chunkExists(i, j - 1) && !this.provideChunk(i, j - 1).isTerrainPopulated && this.chunkExists(i + 1, j - 1) && this.chunkExists(i, j - 1) && this.chunkExists(i + 1, j)) {
-                this.populate((IChunkProvider) this, i, j - 1);
+            if (this.chunkExists(chunkX, chunkY - 1) && !this.provideChunk(chunkX, chunkY - 1).isTerrainPopulated && this.chunkExists(chunkX + 1, chunkY - 1) && this.chunkExists(chunkX, chunkY - 1) && this.chunkExists(chunkX + 1, chunkY)) {
+                this.populate((IChunkProvider) this, chunkX, chunkY - 1);
             }
 
-            if (this.chunkExists(i - 1, j - 1) && !this.provideChunk(i - 1, j - 1).isTerrainPopulated && this.chunkExists(i - 1, j - 1) && this.chunkExists(i, j - 1) && this.chunkExists(i - 1, j)) {
-                this.populate((IChunkProvider) this, i - 1, j - 1);
+            if (this.chunkExists(chunkX - 1, chunkY - 1) && !this.provideChunk(chunkX - 1, chunkY - 1).isTerrainPopulated && this.chunkExists(chunkX - 1, chunkY - 1) && this.chunkExists(chunkX, chunkY - 1) && this.chunkExists(chunkX - 1, chunkY)) {
+                this.populate((IChunkProvider) this, chunkX - 1, chunkY - 1);
             }
         }
 

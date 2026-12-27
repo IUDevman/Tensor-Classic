@@ -122,7 +122,7 @@ public abstract class MinecraftMixin implements Globals {
     }
 
     @Inject(method = "onMinecraftCrash", at = @At("HEAD"))
-    public void tensor_onMinecraftCrash(UnexpectedThrowable par1, CallbackInfo ci) {
+    public void tensor_onMinecraftCrash(UnexpectedThrowable throwable, CallbackInfo ci) {
         if (this.getTensor() == null || this.getConfigManager() == null) {
             return;
         }
