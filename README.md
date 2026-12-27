@@ -102,6 +102,12 @@
 </p>
 
 <p align="center">
+  <img width="2560" height="1440" alt="2026-12-26_19 25 40" src="https://github.com/user-attachments/assets/6e36247b-7eaf-4a6c-9bd5-d4dfc3648ae6" />
+  <br>
+  <em>2D Tracers</em>
+</p>
+
+<p align="center">
   <strong>Auto9 Hack Demo:</strong> <a href="https://youtu.be/kK00hi_SjPs">https://youtu.be/kK00hi_SjPs</a>
 </p>
 
