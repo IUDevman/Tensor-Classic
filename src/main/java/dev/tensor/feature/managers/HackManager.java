@@ -60,6 +60,7 @@ public final class HackManager implements Manager {
         this.addHack(new AutoArmor());
         this.addHack(new AutoEat());
         this.addHack(new AutoGG());
+        this.addHack(new AutoJump());
         this.addHack(new AutoLogin());
         this.addHack(new AutoNine());
         this.addHack(new AutoReconnect());
@@ -150,6 +151,7 @@ public final class HackManager implements Manager {
         this.addHack(new SPChat());
         this.addHack(new Speedometer());
         this.addHack(new Step());
+        this.addHack(new Strafe());
         this.addHack(new Suffix());
         this.addHack(new TabGUI());
         this.addHack(new TCPNoDelay());
