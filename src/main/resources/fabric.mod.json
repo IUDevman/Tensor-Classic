@@ -16,7 +16,7 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "dev.tensor.TensorClassic"
+      "vegas.tensor.TensorClassic"
     ]
   },
   "mixins": [
