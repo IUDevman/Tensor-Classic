@@ -115,6 +115,7 @@ public final class HackManager implements Manager {
         this.addHack(new KillAura());
         this.addHack(new LiquidInteract());
         this.addHack(new LogoutSpots());
+        this.addHack(new LongHotbar());
         this.addHack(new MainMenu());
         this.addHack(new MiddleClickFriend());
         this.addHack(new MiddleClickZoom());

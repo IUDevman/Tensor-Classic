@@ -15,6 +15,7 @@
     "ChunkProviderMixin",
     "EntityMixin",
     "EntityPlayerMixin",
+    "InventoryPlayerMixin",
     "NetworkManagerMixin",
     "WorldMixin",
     "WorldProviderHellMixin",
