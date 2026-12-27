@@ -7,21 +7,21 @@ import org.lwjgl.opengl.GL11;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import vegas.tensor.backend.MixinPriority;
 import vegas.tensor.backend.TensorRedirect;
 import vegas.tensor.backend.events.EventCache;
 import vegas.tensor.backend.events.constant.*;
-import vegas.tensor.backend.events.variable.FOVModifierEvent;
-import vegas.tensor.backend.events.variable.RaytraceMOPEvent;
-import vegas.tensor.backend.events.variable.RenderOverlayEvent;
-import vegas.tensor.backend.events.variable.RenderSkyEvent;
+import vegas.tensor.backend.events.variable.*;
 import vegas.tensor.misc.imp.Globals;
 
 import java.awt.*;
 import java.nio.FloatBuffer;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * @author Hoosiers
@@ -218,5 +218,31 @@ public abstract class EntityRendererMixin implements Globals {
         } else {
             return instance.canBeCollidedWith();
         }
+    }
+
+    @ModifyConstant(method = "getMouseOver", constant = @Constant(doubleValue = 3.0D))
+    private double tensor_onGetReachDistance(double original) {
+        if (this.failsNullCheck()) {
+            return original;
+        }
+
+        if (!this.shouldCallEvent(ReachDistanceEvent.class)) {
+            return original;
+        }
+
+        AtomicReference<Double> newReach = new AtomicReference<>(-1D);
+
+        EventCache.getCachedEvent(ReachDistanceEvent.class).withVariables().call(true, event -> {
+
+            if (event.isCancelled()) {
+                newReach.set(event.newDistance);
+            }
+        });
+
+        if (newReach.get() != -1) {
+            return newReach.get();
+        }
+
+        return original;
     }
 }
