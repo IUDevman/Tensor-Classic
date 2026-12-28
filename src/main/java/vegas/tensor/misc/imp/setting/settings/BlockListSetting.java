@@ -9,6 +9,8 @@ import vegas.tensor.misc.helpers.block.BlockList;
 import vegas.tensor.misc.helpers.text.ChatColor;
 import vegas.tensor.misc.imp.setting.Setting;
 
+import java.util.ArrayList;
+
 /**
  * @author Hoosiers
  * @since 03-27-2026
@@ -22,12 +24,26 @@ public class BlockListSetting implements Setting<BlockList> {
 
     private final String DESCRIPTION;
 
+    private final ArrayList<Integer> OPTIONS_LIST;
+
     public BlockListSetting(String NAME, BlockList VALUE, String DESCRIPTION) {
         this.NAME = NAME;
 
         this.VALUE = VALUE;
 
         this.DESCRIPTION = DESCRIPTION;
+
+        this.OPTIONS_LIST = this.getBlockIDNumbers();
+    }
+
+    public BlockListSetting(String NAME, BlockList VALUE, ArrayList<Integer> OPTIONS_LIST, String DESCRIPTION) {
+        this.NAME = NAME;
+
+        this.VALUE = VALUE;
+
+        this.DESCRIPTION = DESCRIPTION;
+
+        this.OPTIONS_LIST = OPTIONS_LIST;
     }
 
     @Override
@@ -98,6 +114,24 @@ public class BlockListSetting implements Setting<BlockList> {
 
     public boolean containsBlock(int blockID) {
         return this.getValue().containsBlock(blockID);
+    }
+
+    public ArrayList<Integer> getOptionsList() {
+        return this.OPTIONS_LIST;
+    }
+
+    private ArrayList<Integer> getBlockIDNumbers() {
+        ArrayList<Integer> toReturn = new ArrayList<>();
+
+        for (Block block : Block.blocksList) {
+            if (block == null) {
+                continue;
+            }
+
+            toReturn.add(block.blockID);
+        }
+
+        return toReturn;
     }
 
     @Override

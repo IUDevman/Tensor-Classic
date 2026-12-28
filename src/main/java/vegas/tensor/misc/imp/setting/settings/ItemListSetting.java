@@ -9,6 +9,8 @@ import vegas.tensor.misc.helpers.inventory.ItemList;
 import vegas.tensor.misc.helpers.text.ChatColor;
 import vegas.tensor.misc.imp.setting.Setting;
 
+import java.util.ArrayList;
+
 /**
  * @author Hoosiers
  * @since 12-22-2026
@@ -22,12 +24,26 @@ public class ItemListSetting implements Setting<ItemList> {
 
     private final String DESCRIPTION;
 
+    private final ArrayList<Integer> OPTIONS_LIST;
+
     public ItemListSetting(String NAME, ItemList VALUE, String DESCRIPTION) {
         this.NAME = NAME;
 
         this.VALUE = VALUE;
 
         this.DESCRIPTION = DESCRIPTION;
+
+        this.OPTIONS_LIST = this.getItemIDNumbers();
+    }
+
+    public ItemListSetting(String NAME, ItemList VALUE, ArrayList<Integer> OPTIONS_LIST, String DESCRIPTION) {
+        this.NAME = NAME;
+
+        this.VALUE = VALUE;
+
+        this.DESCRIPTION = DESCRIPTION;
+
+        this.OPTIONS_LIST = OPTIONS_LIST;
     }
 
     @Override
@@ -87,6 +103,28 @@ public class ItemListSetting implements Setting<ItemList> {
 
     public boolean containsItem(int itemID) {
         return this.getValue().containsItem(itemID);
+    }
+
+    public ArrayList<Integer> getOptionsList() {
+        return this.OPTIONS_LIST;
+    }
+
+    private ArrayList<Integer> getItemIDNumbers() {
+        ArrayList<Integer> toReturn = new ArrayList<>();
+
+        for (Item item : Item.itemsList) {
+            if (item == null) {
+                continue;
+            }
+
+            int itemID = item.shiftedIndex;
+
+            if (itemID >= 256) {
+                toReturn.add(itemID);
+            }
+        }
+
+        return toReturn;
     }
 
     @Deprecated

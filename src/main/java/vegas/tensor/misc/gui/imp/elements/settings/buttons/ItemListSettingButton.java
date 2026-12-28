@@ -1,6 +1,5 @@
 package vegas.tensor.misc.gui.imp.elements.settings.buttons;
 
-import net.minecraft.src.Item;
 import org.lwjgl.opengl.GL11;
 import vegas.tensor.feature.hacks.ClickGUI;
 import vegas.tensor.misc.gui.TensorGUI;
@@ -37,7 +36,7 @@ public final class ItemListSettingButton implements ButtonSetting {
         this.hackElement = hackElement;
         this.itemListSetting = itemListSetting;
 
-        ArrayList<Integer> items = this.getItemIDNumbers();
+        ArrayList<Integer> items = this.itemListSetting.getOptionsList();
         final int objectsPerRow = 9;
 
         for (int index = 0; index < items.size(); index++) {
@@ -109,7 +108,7 @@ public final class ItemListSettingButton implements ButtonSetting {
         this.finishFlatGL(false);
 
         this.drawCenteredString(">> Go Back <<", this.getPosX() + this.getWidth() - (100 / 2), this.getPosY() + 2 + ((this.tensorGUI.titleBoxHeight - 12) / 2), Color.YELLOW.getRGB());
-        this.drawCenteredString(this.hackElement.hack.NAME + " ItemList : Custom", this.getPosX() + ((this.getWidth() - 102) / 2), this.getPosY() + 2 + ((this.tensorGUI.titleBoxHeight - 12) / 2), Color.WHITE.getRGB());
+        this.drawCenteredString(this.hackElement.hack.NAME + " : " + this.itemListSetting.getName(), this.getPosX() + ((this.getWidth() - 102) / 2), this.getPosY() + 2 + ((this.tensorGUI.titleBoxHeight - 12) / 2), Color.WHITE.getRGB());
 
         GL11.glEnable(GL11.GL_SCISSOR_TEST);
 
@@ -124,6 +123,18 @@ public final class ItemListSettingButton implements ButtonSetting {
         GL11.glScissor((int) Math.ceil(posX * scaleX), this.getMinecraft().displayHeight - (int) Math.ceil((posY + height1) * scaleY), (int) Math.ceil(width1 * scaleX), (int) Math.ceil(height1 * scaleY));
 
         this.itemIDObjects.forEach(itemIDObject -> itemIDObject.render(tensorGUI, fillColor, selectedFillColor, new Color(0, 255, 0, fillColor.getAlpha())));
+
+        if (this.getItemListHeight() < (this.getHeight() - this.tensorGUI.titleBoxHeight - 2)) {
+            int startY = this.getPosY() + this.tensorGUI.titleBoxHeight + 2 + this.getItemListHeight();
+
+            this.startFlatGL(false);
+            this.prepRectangle(fillColor.getRGB());
+
+            this.genRectangleVertices(this.getPosX() + 5, startY, this.getPosX() + this.getWidth() - 5, this.getPosY() + this.getHeight());
+
+            this.finishRectangle();
+            this.finishFlatGL(false);
+        }
 
         GL11.glDisable(GL11.GL_SCISSOR_TEST);
 
@@ -234,28 +245,18 @@ public final class ItemListSettingButton implements ButtonSetting {
         });
     }
 
-    private ArrayList<Integer> getItemIDNumbers() {
-        ArrayList<Integer> toReturn = new ArrayList<>();
-
-        for (Item item : Item.itemsList) {
-            if (item == null) {
-                continue;
-            }
-
-            int itemID = item.shiftedIndex;
-
-            if (itemID >= 256) {
-                toReturn.add(itemID);
-            }
-        }
-
-        return toReturn;
-    }
-
     private int getItemHeight() {
         int objectsPerRow = 9;
         int rows = (this.itemIDObjects.size() + objectsPerRow - 1) / objectsPerRow;
         int cellHeight = 42;
         return rows * cellHeight;
+    }
+
+    private int getItemListHeight() {
+        if (this.itemIDObjects.isEmpty()) {
+            return 0;
+        }
+
+        return ((this.itemIDObjects.size() + 9 - 1) / 9) * 42;
     }
 }

@@ -1,6 +1,5 @@
 package vegas.tensor.misc.gui.imp.elements.settings.buttons;
 
-import net.minecraft.src.Block;
 import org.lwjgl.opengl.GL11;
 import vegas.tensor.feature.hacks.ClickGUI;
 import vegas.tensor.misc.gui.TensorGUI;
@@ -37,7 +36,7 @@ public final class BlockListSettingButton implements ButtonSetting {
         this.hackElement = hackElement;
         this.blockListSetting = blockListSetting;
 
-        ArrayList<Integer> blocks = this.getBlockIDNumbers();
+        ArrayList<Integer> blocks = this.blockListSetting.getOptionsList();
         final int objectsPerRow = 9;
 
         for (int index = 0; index < blocks.size(); index++) {
@@ -109,7 +108,7 @@ public final class BlockListSettingButton implements ButtonSetting {
         this.finishFlatGL(false);
 
         this.drawCenteredString(">> Go Back <<", this.getPosX() + this.getWidth() - (100 / 2), this.getPosY() + 2 + ((this.tensorGUI.titleBoxHeight - 12) / 2), Color.YELLOW.getRGB());
-        this.drawCenteredString(this.hackElement.hack.NAME + " BlockList : Custom", this.getPosX() + ((this.getWidth() - 102) / 2), this.getPosY() + 2 + ((this.tensorGUI.titleBoxHeight - 12) / 2), Color.WHITE.getRGB());
+        this.drawCenteredString(this.hackElement.hack.NAME + " : " + this.blockListSetting.getName(), this.getPosX() + ((this.getWidth() - 102) / 2), this.getPosY() + 2 + ((this.tensorGUI.titleBoxHeight - 12) / 2), Color.WHITE.getRGB());
 
         GL11.glEnable(GL11.GL_SCISSOR_TEST);
 
@@ -125,15 +124,32 @@ public final class BlockListSettingButton implements ButtonSetting {
 
         this.blockIDObjects.forEach(blockIDObject -> blockIDObject.render(tensorGUI, fillColor, selectedFillColor, new Color(0, 255, 0, fillColor.getAlpha())));
 
-        GL11.glDisable(GL11.GL_SCISSOR_TEST);
+        if (this.getBlockListHeight() < (this.getHeight() - this.tensorGUI.titleBoxHeight - 2)) {
+            int startY = this.getPosY() + this.tensorGUI.titleBoxHeight + 2 + this.getBlockListHeight();
 
+            this.startFlatGL(false);
+            this.prepRectangle(fillColor.getRGB());
+
+            this.genRectangleVertices(this.getPosX() + 5, startY, this.getPosX() + this.getWidth() - 5, this.getPosY() + this.getHeight());
+
+            this.finishRectangle();
+            this.finishFlatGL(false);
+        }
+
+        GL11.glDisable(GL11.GL_SCISSOR_TEST);
     }
 
     @Override
     public void onHovered(int mouseX, int mouseY) {
         this.hoveredOnBack = this.isHovered(this.getPosX() + this.getWidth() - 100, this.getPosY(), this.getPosX() + this.getWidth(), this.getPosY() + this.tensorGUI.titleBoxHeight, mouseX, mouseY);
 
-        if (!this.hoveredOnBack && this.isHovered(this.getPosX() + 5, this.getPosY() + this.tensorGUI.titleBoxHeight + 2, this.getPosX() + this.getWidth() - 7, this.getPosY() + this.getHeight() - 2, mouseX, mouseY)) {
+        int maxY = this.getPosY() + this.getBlockListHeight() + this.tensorGUI.titleBoxHeight + 2;
+
+        if (maxY > this.getPosY() + this.getHeight() - 2) {
+            maxY = this.getPosY() + this.getHeight() - 2;
+        }
+
+        if (!this.hoveredOnBack && this.isHovered(this.getPosX() + 5, this.getPosY() + this.tensorGUI.titleBoxHeight + 2, this.getPosX() + this.getWidth() - 7, maxY, mouseX, mouseY)) {
             this.blockIDObjects.forEach(object -> object.onHovered(mouseX, mouseY));
         } else {
             this.blockIDObjects.forEach(object -> object.setHovered(false));
@@ -234,24 +250,18 @@ public final class BlockListSettingButton implements ButtonSetting {
         });
     }
 
-    private ArrayList<Integer> getBlockIDNumbers() {
-        ArrayList<Integer> toReturn = new ArrayList<>();
-
-        for (Block block : Block.blocksList) {
-            if (block == null) {
-                continue;
-            }
-
-            toReturn.add(block.blockID);
-        }
-
-        return toReturn;
-    }
-
     private int getBlockHeight() {
         int objectsPerRow = 9;
         int rows = (this.blockIDObjects.size() + objectsPerRow - 1) / objectsPerRow;
         int cellHeight = 42;
         return rows * cellHeight;
+    }
+
+    private int getBlockListHeight() {
+        if (this.blockIDObjects.isEmpty()) {
+            return 0;
+        }
+
+        return ((this.blockIDObjects.size() + 9 - 1) / 9) * 42;
     }
 }
