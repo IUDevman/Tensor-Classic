@@ -107,6 +107,8 @@ public final class Suffix extends Hack {
         CyberHack,
         MaybeAClient,
         FreeCliff,
-        Cliff
+        Cliff,
+        Belzebub,
+        Tensour
     }
 }
