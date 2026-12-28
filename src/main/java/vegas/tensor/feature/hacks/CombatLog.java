@@ -123,7 +123,6 @@ public final class CombatLog extends Hack implements Render2D {
 
         if (event.ARGS.startsWith("/kill")) {
             this.dontDisconnect = true;
-            System.out.println("kill");
         }
     }));
 
