@@ -71,6 +71,7 @@ To be released.
 14. New Flat (2D) Tracers — For Tracers and Search hack, draws tracers in 2D instead of 3D. This has the added benefit of looking cool (no tracer cutting behind you) and allows for view bobbing with tracers.
 15. Added save position mode to HephFreecam — This sets the position of your freecam to what it was before toggle.
 16. Added option for BreakProgress hack to not render breaking particles.
+17. Added option to set the brightness for Fullbright.
 
 ### Fixes
 1. Fixed KillAura targeting duplication.

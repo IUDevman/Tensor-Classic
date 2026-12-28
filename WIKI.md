@@ -971,6 +971,7 @@ This document lists all available **hacks** (modules) and **commands** in Tensor
 
 **Settings:**
 
+- **Min Brightness** *(Double (None))* — This sets the minimum brightness for the world.
 - **Uganda Mode** *(Boolean)* — Turn your world from Sweden to Africa.
 
 ---

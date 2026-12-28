@@ -419,10 +419,22 @@ public interface Globals {
         } else return blockID == Block.oreRedstoneGlowing.blockID;
     }
 
-    default void fillLightMap(boolean uganda) {
-        float brightness = uganda ? 0.0F : 1.0F;
+    default void fillLightMap(boolean uganda, float minBrightness) {
+        if (minBrightness == 1F) {
+            float brightness = uganda ? 0.0F : 1.0F;
 
-        Arrays.fill(this.getWorld().worldProvider.lightBrightnessTable, brightness);
+            Arrays.fill(this.getWorld().worldProvider.lightBrightnessTable, brightness);
+            return;
+        }
+
+        for (int i = 0; i < this.getWorld().worldProvider.lightBrightnessTable.length; i++) {
+
+            float current = this.getWorld().worldProvider.lightBrightnessTable[i];
+
+            if (current < minBrightness) {
+                this.getWorld().worldProvider.lightBrightnessTable[i] = minBrightness;
+            }
+        }
     }
 
     default void resetLightMap() {

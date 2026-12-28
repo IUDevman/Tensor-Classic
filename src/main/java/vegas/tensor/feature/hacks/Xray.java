@@ -102,7 +102,7 @@ public final class Xray extends Hack {
     @Override
     public void onEnable(boolean isNull) {
         if (!isNull) {
-            this.fillLightMap(false);
+            this.fillLightMap(false, 1F);
             this.resetWorld();
             return;
         }
@@ -116,10 +116,7 @@ public final class Xray extends Hack {
             Fullbright fullbright = this.getHackManager().getHack(Fullbright.class);
 
             if (fullbright != null && fullbright.isEnabled()) {
-
-                if (fullbright.ugandaMode.getValue()) {
-                    this.fillLightMap(true);
-                }
+                fullbright.fillFBLightMap();
 
             } else {
                 this.resetLightMap();
@@ -134,7 +131,7 @@ public final class Xray extends Hack {
     @Override
     public void onClientTick() {
         if (this.shouldTriggerLightMapUpdate) {
-            this.fillLightMap(false);
+            this.fillLightMap(false, 1F);
             this.resetWorld();
             this.shouldTriggerLightMapUpdate = false;
         }
@@ -142,7 +139,7 @@ public final class Xray extends Hack {
 
     @SuppressWarnings("unused")
     private final EventAction<ChangeWorldEvent> changeWorldEventAction = this.addHackEventAction(new EventAction<>(ChangeWorldEvent.class, EventPriority.Highest, event -> {
-        this.fillLightMap(false);
+        this.fillLightMap(false, 1F);
         this.resetWorld();
     }));
 

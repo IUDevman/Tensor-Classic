@@ -66,7 +66,7 @@ public final class NumberSettingDescription implements GUIDescription {
             double minD = ((DoubleSetting) this.setting).getMin();
             double maxD = ((DoubleSetting) this.setting).getMax();
 
-            returnVal = " " + ChatColor.LIGHT_GRAY.text() + "Min = " + ((DoubleSetting) this.setting).getFormattedFromValue(minD) + ", Max = " + ((DoubleSetting) this.setting).getFormattedFromValue(maxD) + ", decimals =" + ((DoubleSetting) this.setting).getDecimal() + ".";
+            returnVal = " " + ChatColor.LIGHT_GRAY.text() + "Min = " + ((DoubleSetting) this.setting).getFormattedFromValue(minD) + ", Max = " + ((DoubleSetting) this.setting).getFormattedFromValue(maxD) + ", decimals = " + ((DoubleSetting) this.setting).getDecimal() + ".";
         }
 
         return returnVal;
