@@ -70,6 +70,7 @@ To be released.
 13. Reworked Translate — Added option to translate outbound messages or incoming ones. Uses DeepL for translations and Lingua for translation detection. Added transliteration so characters that are not supported by MC chat are swapped with their respective Latin characters or phonemics. Can now translate Bulgarian, Indonesian, Greek, Russian, Ukrainian, and Vietnamese.
 14. New Flat (2D) Tracers — For Tracers and Search hack, draws tracers in 2D instead of 3D. This has the added benefit of looking cool (no tracer cutting behind you) and allows for view bobbing with tracers.
 15. Added save position mode to HephFreecam — This sets the position of your freecam to what it was before toggle.
+16. Added option for BreakProgress hack to not render breaking particles.
 
 ### Fixes
 1. Fixed KillAura targeting duplication.
@@ -81,6 +82,7 @@ To be released.
 7. Fixed a ton of Spammer crashes/bugs.
 8. Fixed a bug with CombatLog where the health disconnect would trigger at half the set health.
 9. Made the Capes hack automatically render a cape for your player without having to add it to the config.
+10. Made BreakProgress only render for the player's breaking.
 
 ### Misc
 1. Added default values to hack setting descriptions.

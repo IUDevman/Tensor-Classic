@@ -4,6 +4,7 @@ import net.minecraft.src.AxisAlignedBB;
 import net.minecraft.src.Block;
 import net.minecraft.src.BlockLadder;
 import net.minecraft.src.RenderManager;
+import vegas.tensor.backend.events.constant.BlockBreakParticleEvent;
 import vegas.tensor.backend.events.variable.RenderBlockBreakEvent;
 import vegas.tensor.misc.event.EventAction;
 import vegas.tensor.misc.helpers.block.BlockCoords;
@@ -31,6 +32,7 @@ public final class BreakProgress extends Render3DHack {
         return RenderOrder.BreakProgress;
     }
 
+    public final BooleanSetting showParticles = new BooleanSetting("Particles", true, "Enable to render the particles that are made when you are breaking a block.");
     public final EnumSetting render = new EnumSetting("Render", Render.Fill, new String[]{
             "This is how the render will look.",
             "Outline® Draws a box around the edges.",
@@ -172,6 +174,13 @@ public final class BreakProgress extends Render3DHack {
             }
 
             this.positionToRender = new BlockCoords(block, x, y, z);
+            event.cancel();
+        }
+    }));
+
+    @SuppressWarnings("unused")
+    private final EventAction<BlockBreakParticleEvent> blockBreakParticleEventAction = this.addHackEventAction(new EventAction<>(BlockBreakParticleEvent.class, event -> {
+        if (!this.showParticles.getValue()) {
             event.cancel();
         }
     }));

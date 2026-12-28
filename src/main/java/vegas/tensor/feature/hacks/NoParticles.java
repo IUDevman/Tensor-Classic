@@ -1,6 +1,6 @@
 package vegas.tensor.feature.hacks;
 
-import vegas.tensor.backend.events.constant.ParticleEvent;
+import vegas.tensor.backend.events.constant.GeneralParticleEvent;
 import vegas.tensor.misc.event.EventAction;
 import vegas.tensor.misc.event.imp.modifiers.cancellable.EventConstantCancellable;
 import vegas.tensor.misc.imp.hack.Category;
@@ -15,5 +15,5 @@ import vegas.tensor.misc.imp.hack.Hack;
 public final class NoParticles extends Hack {
 
     @SuppressWarnings("unused")
-    private final EventAction<ParticleEvent> particleEventAction = this.addHackEventAction(new EventAction<>(ParticleEvent.class, EventConstantCancellable::cancel));
+    private final EventAction<GeneralParticleEvent> generalParticleEventAction = this.addHackEventAction(new EventAction<>(GeneralParticleEvent.class, EventConstantCancellable::cancel));
 }

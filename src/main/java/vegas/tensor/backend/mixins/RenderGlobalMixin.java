@@ -147,6 +147,10 @@ public final class RenderGlobalMixin implements Globals {
             return;
         }
 
+        if (entityPlayer != this.getPlayer()) {
+            return;
+        }
+
         if (allFaces == 0 && movingObjectPosition.typeOfHit == EnumMovingObjectType.TILE && this.shouldCallEvent(RenderBlockBreakEvent.class)) {
             EventCache.getCachedEvent(RenderBlockBreakEvent.class).withVariables(movingObjectPosition).call(true, event -> {
 

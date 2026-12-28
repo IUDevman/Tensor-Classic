@@ -828,6 +828,7 @@ This document lists all available **hacks** (modules) and **commands** in Tensor
 
 **Settings:**
 
+- **Particles** *(Boolean)* — Enable to render the particles that are made when you are breaking a block.
 - **Render** *(Enum)* — This is how the render will look.
   - `Outline`: Draws a box around the edges.
   - `Fill`: Draws a shaded box.

@@ -7,5 +7,5 @@ import vegas.tensor.misc.event.imp.modifiers.cancellable.EventConstantCancellabl
  * @since 04-07-2026
  */
 
-public final class ParticleEvent extends EventConstantCancellable<ParticleEvent> {
+public final class GeneralParticleEvent extends EventConstantCancellable<GeneralParticleEvent> {
 }
