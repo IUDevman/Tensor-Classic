@@ -84,6 +84,7 @@ To be released.
 8. Fixed a bug with CombatLog where the health disconnect would trigger at half the set health.
 9. Made the Capes hack automatically render a cape for your player without having to add it to the config.
 10. Made BreakProgress only render for the player's breaking.
+11. Fixed hostile entity-targeting hacks (KillAura, Tracers, EntityESP, etc) not being able to target the event human mob (2beta2t exclusive).
 
 ### Misc
 1. Added default values to hack setting descriptions.

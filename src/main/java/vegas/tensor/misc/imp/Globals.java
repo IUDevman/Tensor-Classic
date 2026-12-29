@@ -17,6 +17,7 @@ import vegas.tensor.misc.event.EventAction;
 import vegas.tensor.misc.event.imp.Event;
 import vegas.tensor.misc.helpers.TensorLogger;
 import vegas.tensor.misc.helpers.block.BlockList;
+import vegas.tensor.misc.helpers.extensions.EventHumanEntity;
 import vegas.tensor.misc.helpers.rotation.Rotation;
 import vegas.tensor.misc.helpers.rotation.RotationPriority;
 import vegas.tensor.misc.helpers.text.ChatColor;
@@ -607,5 +608,37 @@ public interface Globals {
         }
 
         return entity instanceof EntityTNTPrimed;
+    }
+
+    default boolean isEventHumanMob(EntityLiving entity) {
+        if (!(entity instanceof EntityMob)) {
+            return false;
+        }
+
+        if (entity instanceof EntityCreeper) {
+            return false;
+        }
+
+        if (entity instanceof EntityGiantZombie) {
+            return false;
+        }
+
+        if (entity instanceof EntityPigZombie) {
+            return false;
+        }
+
+        if (entity instanceof EntityZombie) {
+            return false;
+        }
+
+        if (entity instanceof EntitySkeleton) {
+            return false;
+        }
+
+        if (entity instanceof EntitySpider) {
+            return false;
+        }
+
+        return !(entity instanceof EventHumanEntity);
     }
 }

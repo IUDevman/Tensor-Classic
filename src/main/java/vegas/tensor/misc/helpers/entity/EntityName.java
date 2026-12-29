@@ -1,6 +1,7 @@
 package vegas.tensor.misc.helpers.entity;
 
 import net.minecraft.src.*;
+import vegas.tensor.misc.helpers.extensions.EventHumanEntity;
 
 import java.util.HashMap;
 
@@ -23,6 +24,7 @@ public final class EntityName {
         this.nameMap.put(EntitySquid.class, "Squid");
         this.nameMap.put(EntityWolf.class, "Wolf");
         this.nameMap.put(EntityCreeper.class, "Creeper");
+        this.nameMap.put(EventHumanEntity.class, "Event Human");
         this.nameMap.put(EntityGhast.class, "Ghast");
         this.nameMap.put(EntityGiantZombie.class, "Giant");
         this.nameMap.put(EntitySkeleton.class, "Skeleton");

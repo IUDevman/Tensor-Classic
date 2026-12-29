@@ -10,11 +10,13 @@ import vegas.tensor.backend.MixinPriority;
 import vegas.tensor.backend.events.EventCache;
 import vegas.tensor.backend.events.constant.CloseInventoryEvent;
 import vegas.tensor.backend.events.variable.*;
+import vegas.tensor.misc.helpers.extensions.EventHumanEntity;
 import vegas.tensor.misc.imp.Globals;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.URL;
+import java.util.List;
 
 /**
  * @author Hoosiers
@@ -26,6 +28,9 @@ public final class NetClientHandlerMixin implements Globals {
 
     @Shadow
     private NetworkManager netManager;
+
+    @Shadow
+    private WorldClient worldClient;
 
     @Inject(method = "addToSendQueue", at = @At("HEAD"), cancellable = true)
     public void tensor_onAddToSendQueue(Packet packetToSend, CallbackInfo ci) {
@@ -181,6 +186,47 @@ public final class NetClientHandlerMixin implements Globals {
 
         } catch (Exception e) {
             this.netManager.networkShutdown("disconnect.genericReason", "Internal client error: " + e);
+        }
+
+        ci.cancel();
+    }
+
+    @Inject(method = "handleMobSpawn", at = @At("HEAD"), cancellable = true)
+    public void tensor_onHandleMobSpawn(Packet24MobSpawn packet, CallbackInfo ci) {
+        if (this.failsNullCheck()) {
+            return;
+        }
+
+        if (packet == null) {
+            return;
+        }
+
+        EntityLiving spawnedEntity = (EntityLiving) EntityList.createEntity(packet.type, this.getWorld());
+
+        if (spawnedEntity == null) {
+            return;
+        }
+
+        if (spawnedEntity instanceof EntityMob && this.isEventHumanMob(spawnedEntity)) {
+            spawnedEntity = new EventHumanEntity(this.getWorld());
+        }
+
+        spawnedEntity.serverPosX = packet.xPosition;
+        spawnedEntity.serverPosY = packet.yPosition;
+        spawnedEntity.serverPosZ = packet.zPosition;
+
+        spawnedEntity.entityId = packet.entityId;
+
+        spawnedEntity.setPositionAndRotation(packet.xPosition / 32.0F, packet.yPosition / 32.0F, packet.zPosition / 32.0F, (packet.yaw * 360) / 256.0F, (packet.pitch * 360) / 256.0F);
+
+        spawnedEntity.isMultiplayerEntity = true;
+
+        this.worldClient.func_712_a(spawnedEntity.entityId, spawnedEntity);
+
+        List<?> metadata = packet.getMetadata();
+
+        if (metadata != null) {
+            spawnedEntity.getDataWatcher().updateWatchedObjectsFromList(metadata);
         }
 
         ci.cancel();

@@ -1,6 +1,7 @@
 package vegas.tensor.misc.helpers.entity;
 
 import net.minecraft.src.*;
+import vegas.tensor.misc.helpers.extensions.EventHumanEntity;
 import vegas.tensor.misc.imp.Globals;
 
 import java.util.ArrayList;
@@ -125,6 +126,7 @@ public final class EntityTypeList implements Globals {
     public static ArrayList<String> HOSTILES() {
         if (HOSTILES.isEmpty()) {
             HOSTILES.add(EntityName.CONVERTER.convert(EntityCreeper.class));
+            HOSTILES.add(EntityName.CONVERTER.convert(EventHumanEntity.class));
             HOSTILES.add(EntityName.CONVERTER.convert(EntityGhast.class));
             HOSTILES.add(EntityName.CONVERTER.convert(EntityGiantZombie.class));
             HOSTILES.add(EntityName.CONVERTER.convert(EntitySkeleton.class));
