@@ -57,9 +57,11 @@ public final class AutoTunnel extends Render3DHack {
     public final BooleanSetting lockYaw = new BooleanSetting("Lock Yaw", true, "Enable to lock your yaw rotation to a defined position.");
     public final EnumSetting yawMode = new EnumSetting("Yaw Mode", YawMode.Cardinal_45, new String[]{
             "This sets the direction your rotation will be locked to.",
+            "Input® The angle defined in Input Value.",
             "Cardinal 45® The closest 45 degree angle.",
             "Cardinal 90® The closest 90 degree angle."
     });
+    public final IntegerSetting value = new IntegerSetting("Input Value", 180, 0, 360, "Degrees", "The defined degree value to lock your rotation at.");
     public final IntegerSetting height = new IntegerSetting("Height", 2, 2, 4, "Blocks", "How tall of an tunnel the hack should mine.");
     public final IntegerSetting depth = new IntegerSetting("Depth", 2, 1, 3, "Blocks", "How deep of an area the hack should find to mine.");
     public final EnumSetting width = new EnumSetting("Width", Width.Single, new String[]{
@@ -231,6 +233,9 @@ public final class AutoTunnel extends Render3DHack {
             float yaw = 0;
 
             switch ((YawMode) this.yawMode.getValue()) {
+                case Input:
+                    yaw = this.value.getValue();
+                    break;
                 case Cardinal_45:
                     yaw = this.cardinalPlayerYaw(45, false);
                     break;
@@ -1249,6 +1254,7 @@ public final class AutoTunnel extends Render3DHack {
     }
 
     private enum YawMode {
+        Input,
         Cardinal_45,
         Cardinal_90
     }
