@@ -1,8 +1,8 @@
 package vegas.tensor.feature.hacks;
 
-import net.minecraft.src.*;
-import vegas.tensor.misc.gui.TensorGUI;
-import vegas.tensor.misc.gui.TensorHUDEditor;
+import net.minecraft.src.Item;
+import net.minecraft.src.ItemStack;
+import net.minecraft.src.Packet102WindowClick;
 import vegas.tensor.misc.helpers.block.BlockList;
 import vegas.tensor.misc.helpers.inventory.ItemList;
 import vegas.tensor.misc.imp.hack.Category;
@@ -39,11 +39,7 @@ public final class DropItems extends Hack {
             return;
         }
 
-        if (this.screenStop.getValue() && this.getMinecraft().currentScreen != null &&
-                !(this.getMinecraft().currentScreen instanceof TensorGUI) &&
-                !(this.getMinecraft().currentScreen instanceof TensorHUDEditor) &&
-                !(this.getMinecraft().currentScreen instanceof GuiIngameMenu) &&
-                !(this.getMinecraft().currentScreen instanceof GuiChat)) {
+        if (this.screenStop.getValue() && this.isInInventoryScreen()) {
             return;
         }
 

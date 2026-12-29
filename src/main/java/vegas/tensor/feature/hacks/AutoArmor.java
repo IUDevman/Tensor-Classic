@@ -51,7 +51,7 @@ public final class AutoArmor extends Hack {
             return;
         }
 
-        if (this.getMinecraft().currentScreen != null) {
+        if (this.isInInventoryScreen()) {
             return;
         }
 

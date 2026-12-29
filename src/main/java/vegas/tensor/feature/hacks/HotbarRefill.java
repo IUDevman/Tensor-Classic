@@ -1,10 +1,10 @@
 package vegas.tensor.feature.hacks;
 
-import net.minecraft.src.*;
+import net.minecraft.src.Item;
+import net.minecraft.src.ItemStack;
+import net.minecraft.src.Packet102WindowClick;
 import vegas.tensor.backend.events.constant.ChangeWorldEvent;
 import vegas.tensor.misc.event.EventAction;
-import vegas.tensor.misc.gui.TensorGUI;
-import vegas.tensor.misc.gui.TensorHUDEditor;
 import vegas.tensor.misc.imp.hack.Category;
 import vegas.tensor.misc.imp.hack.Hack;
 import vegas.tensor.misc.imp.setting.settings.BooleanSetting;
@@ -42,11 +42,7 @@ public final class HotbarRefill extends Hack {
 
     @Override
     public void onClientTick() {
-        if (this.screenStop.getValue() && this.getMinecraft().currentScreen != null &&
-                !(this.getMinecraft().currentScreen instanceof TensorGUI) &&
-                !(this.getMinecraft().currentScreen instanceof TensorHUDEditor) &&
-                !(this.getMinecraft().currentScreen instanceof GuiIngameMenu) &&
-                !(this.getMinecraft().currentScreen instanceof GuiChat)) {
+        if (this.screenStop.getValue() && this.isInInventoryScreen()) {
 
             this.needsUpdate = true;
             return;

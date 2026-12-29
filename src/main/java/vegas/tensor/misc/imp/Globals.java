@@ -641,4 +641,8 @@ public interface Globals {
 
         return !(entity instanceof EventHumanEntity);
     }
+
+    default boolean isInInventoryScreen() {
+        return this.getMinecraft().currentScreen != null && this.getMinecraft().currentScreen instanceof GuiContainer;
+    }
 }
