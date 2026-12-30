@@ -4,6 +4,7 @@ import net.minecraft.src.EntityPlayer;
 import net.minecraft.src.MovingObjectPosition;
 import net.minecraft.src.Packet0KeepAlive;
 import org.lwjgl.input.Keyboard;
+import vegas.tensor.backend.events.constant.ChangeWorldEvent;
 import vegas.tensor.backend.events.variable.*;
 import vegas.tensor.misc.event.EventAction;
 import vegas.tensor.misc.event.imp.EventPriority;
@@ -92,7 +93,7 @@ public final class HephFreecam extends Hack {
     private boolean isThirdPerson;
 
     //Position and rotation of player in freecam before disabling
-    private double savedX;
+    private double savedX = Integer.MAX_VALUE;
     private double savedY;
     private double savedZ;
     private float savedPitch;
@@ -242,7 +243,14 @@ public final class HephFreecam extends Hack {
         }
     }));
 
+    @SuppressWarnings("unused")
+    private final EventAction<ChangeWorldEvent> changeWorldEventAction = this.addHackEventAction(new EventAction<>(ChangeWorldEvent.class, event -> this.savedX = Integer.MAX_VALUE));
+
     private boolean checkSavedFreecamPosition() {
+        if (this.savedX == Integer.MAX_VALUE) {
+            return false;
+        }
+
         double distance = this.getDistance(this.getPlayer().posX - this.savedX, this.getPlayer().posY - this.savedY, this.getPlayer().posZ - this.savedZ);
 
         return !(distance >= this.getMaxXZForRenderDistance());
