@@ -1559,7 +1559,7 @@ This document lists all available **hacks** (modules) and **commands** in Tensor
 - **Translate Sent** *(Boolean)* — Enable to apply a specified translation to sent messages.
 - **Language To Send** *(Enum)* — Select what language you want your messages translated to.
 - **Translate Received** *(Boolean)* — Enable to apply a specified translation to received messages. Expect high billed characters.
-- **Translate Self** *(Boolean)* — Enable to apply the received translation to yourself.
+- **Translate Self** *(Boolean)* — Enable to apply the received translation client-side to sent translated messages.
 - **Language To Receive** *(Enum)* — Select what language you want received messages to be translated to.
 - **Received Color** *(Enum)* — This sets the text color for received translated messages.
 

@@ -69,6 +69,12 @@ public final class AutoWalk extends Hack {
 
 
         if (this.getMinecraft().currentScreen != null) {
+            InventoryMove inventoryMove = this.getHackManager().getHack(InventoryMove.class);
+
+            if (inventoryMove != null && inventoryMove.isEnabled() && !inventoryMove.shouldNotMove()) {
+                return;
+            }
+
             this.updateAutoWalk(true);
             this.triggered = true;
             return;

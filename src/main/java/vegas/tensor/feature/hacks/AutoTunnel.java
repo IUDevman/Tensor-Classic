@@ -1,6 +1,7 @@
 package vegas.tensor.feature.hacks;
 
 import net.minecraft.src.*;
+import org.lwjgl.input.Keyboard;
 import vegas.tensor.backend.events.constant.ChangeWorldEvent;
 import vegas.tensor.backend.events.constant.MovementClipEvent;
 import vegas.tensor.misc.event.EventAction;
@@ -127,7 +128,7 @@ public final class AutoTunnel extends Render3DHack {
     private final BlockList TO_PLACE_BLOCKS = new BlockList(BlockList.SCAFFOLD_PLACEABLE());
 
     private int delayTicks = 0;
-    private boolean shouldWalk = false;
+    public boolean shouldWalk = false;
 
     @Override
     public void onEnable(boolean isNull) {
@@ -250,7 +251,19 @@ public final class AutoTunnel extends Render3DHack {
         }
 
         if (this.walk.getValue() && this.shouldWalk) {
-            this.updateAutoWalk(true);
+            if (this.getMinecraft().currentScreen == null) {
+                this.updateAutoWalk(!Keyboard.isKeyDown(this.getMinecraft().gameSettings.keyBindBack.keyCode));
+
+            } else {
+                InventoryMove inventoryMove = this.getHackManager().getHack(InventoryMove.class);
+
+                if (inventoryMove != null && inventoryMove.isEnabled() && !inventoryMove.shouldNotMove()) {
+                    this.updateAutoWalk(!Keyboard.isKeyDown(this.getMinecraft().gameSettings.keyBindBack.keyCode));
+
+                } else {
+                    this.updateAutoWalk(true);
+                }
+            }
         }
 
         this.blocksToMine.clear();
