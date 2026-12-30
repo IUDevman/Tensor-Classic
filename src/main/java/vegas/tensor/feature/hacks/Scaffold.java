@@ -114,7 +114,7 @@ public final class Scaffold extends Render3DHack {
         int startY = MathHelper.floor_double(playerY) - 2;
         int startZ = MathHelper.floor_double(playerZ);
 
-        boolean moving = !inFreecam && (this.getPlayer().movementInput.moveForward != 0 || this.getPlayer().movementInput.moveStrafe != 0);
+        boolean moving = !inFreecam && this.isPlayerMoving2D();
 
         this.blocksToPlace.clear();
 
