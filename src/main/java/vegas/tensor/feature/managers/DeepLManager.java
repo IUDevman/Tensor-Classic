@@ -312,7 +312,7 @@ public final class DeepLManager implements Manager {
         Indonesian("id", false),
         Italian("it", false),
         Polish("pl", false),
-        Portuguese("pt", false),
+        Portuguese("pt-BR", false),
         Russian("ru", true),
         Spanish("es", false),
         Turkish("tr", false),
