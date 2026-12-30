@@ -49,7 +49,8 @@ public final class Translate extends Hack {
     public final EnumSetting languageSent = new EnumSetting("Language To Send", DeepLManager.Language.Spanish, new String[]{
             "Select what language you want your messages translated to."
     });
-    public final BooleanSetting received = new BooleanSetting("Translate Received", false, "Enable to apply a specified translation to received messages. Expect high billed characters");
+    public final BooleanSetting received = new BooleanSetting("Translate Received", false, "Enable to apply a specified translation to received messages. Expect high billed characters.");
+    public final BooleanSetting translateSelf = new BooleanSetting("Translate Self", false, "Enable to apply the received translation to yourself.");
     public final EnumSetting languageReceived = new EnumSetting("Language To Receive", DeepLManager.Language.English, new String[]{
             "Select what language you want received messages to be translated to."
     });
@@ -208,7 +209,7 @@ public final class Translate extends Hack {
                 String sender = event.message.substring(1, end);
 
                 this.currentSender = sender;
-                this.currentIsOwn = sender.equals(this.getPlayer().username);
+                this.currentIsOwn = !this.translateSelf.getValue() && sender.equalsIgnoreCase(this.getPlayer().username);
 
                 if (this.currentIsOwn) {
                     return;
