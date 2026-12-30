@@ -347,7 +347,7 @@ public final class Scaffold extends Render3DHack {
         }
 
         if (shouldLevitate) {
-            this.getPlayer().motionY = 0.30D;
+            this.getPlayer().motionY = 0.27D;
         }
 
         int[][] directions = this.getPlaceDirections(coords.x, coords.y, coords.z);
