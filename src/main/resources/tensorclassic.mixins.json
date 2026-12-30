@@ -16,6 +16,7 @@
     "EntityMixin",
     "EntityPlayerMixin",
     "InventoryPlayerMixin",
+    "ItemSlabMixin",
     "NetworkManagerMixin",
     "WorldMixin",
     "WorldProviderHellMixin",
