@@ -13,7 +13,7 @@ import vegas.tensor.misc.imp.setting.settings.BooleanSetting;
 @Hack.Info(name = "Strafe", category = Category.Movement, description = "Adjusts your player speed to where you are pointing.")
 public final class Strafe extends Hack {
 
-    public final BooleanSetting sneak = new BooleanSetting("Sneak", true, "Enable to strafe while sneaking.");
+    public final BooleanSetting sneak = new BooleanSetting("Sneak", false, "Enable to strafe while sneaking.");
     public final BooleanSetting fluids = new BooleanSetting("Fluids", true, "Enable to strafe while in water/lava.");
 
     @Override
