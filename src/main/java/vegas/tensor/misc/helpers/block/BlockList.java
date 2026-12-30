@@ -318,6 +318,18 @@ public final class BlockList implements Globals {
         return new ArrayList<>(SCAFFOLD_BLOCKLIST);
     }
 
+    private static final ArrayList<String> SCAFFOLD_PLACEABLE = new ArrayList<>();
+
+    public static ArrayList<String> SCAFFOLD_PLACEABLE() {
+        if (SCAFFOLD_PLACEABLE.isEmpty()) {
+            SCAFFOLD_PLACEABLE.addAll(WATER_LAVA());
+            SCAFFOLD_PLACEABLE.add(String.valueOf(Block.snow.blockID));
+            SCAFFOLD_PLACEABLE.add(String.valueOf(Block.fire.blockID));
+        }
+
+        return new ArrayList<>(SCAFFOLD_PLACEABLE);
+    }
+
     private static final ArrayList<String> LOGICAL_SEARCH = new ArrayList<>();
 
     public static ArrayList<String> LOGICAL_SEARCH() {

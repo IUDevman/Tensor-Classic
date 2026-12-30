@@ -72,6 +72,7 @@ To be released.
 15. Added save position mode to HephFreecam — This sets the position of your freecam to what it was before toggle.
 16. Added option for BreakProgress hack to not render breaking particles.
 17. Added option to set the brightness for Fullbright.
+18. Reworked Scaffold hack for better performance.
 
 ### Fixes
 1. Fixed KillAura targeting duplication.

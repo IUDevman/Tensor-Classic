@@ -741,6 +741,7 @@ This document lists all available **hacks** (modules) and **commands** in Tensor
   - `Player`: Sets player coordinates independent of camera position.
   - `Camera`: Sets coordinates to the player position even if in Freecam.
   - `Stop`: Hack pauses if in Freecam.
+- **Blocks Per Tick** *(Integer (Blocks))* — How many blocks to place each tick.
 - **Air Only** *(Boolean)* — Enable to only place blocks where air is (ignore replaceable and fluids).
 - **Rotate** *(Boolean)* — Enable to adjust the players rotation to where you are placing. Managed by the global Rotation hack.
 - **Swing** *(Boolean)* — Swings the player's arm whenever a block is placed.
@@ -758,6 +759,7 @@ This document lists all available **hacks** (modules) and **commands** in Tensor
   - `Outline`: Draws a box around the edges.
   - `Fill`: Draws a shaded box.
   - `Both`: Draws a shaded box with outlined edges.
+- **Merge Faces** *(Boolean)* — Enable to merge nearby block ESPs into one big render.
 - **Line Width** *(Integer (None))* — How thick the outline line should be.
 - **Fill Alpha** *(Integer (None))* — How transparent the render should be. Lower values = more transparent.
 - **ESP Color** *(Color)* — Sets the color of the render for place positions.

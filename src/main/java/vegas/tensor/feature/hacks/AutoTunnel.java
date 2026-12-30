@@ -124,7 +124,7 @@ public final class AutoTunnel extends Render3DHack {
     private final BlockList INSTANT_BLOCKS = new BlockList(BlockList.BREAK_INSTANT());
     private final BlockList BLOCKED_BLOCKS = new BlockList(BlockList.NUKER_BLOCKLIST());
     private final BlockList WALKABLE_BLOCKS = new BlockList(BlockList.TUNNEL_WALKABLE());
-    private final BlockList TO_PLACE_BLOCKS = new BlockList(BlockList.WATER_LAVA());
+    private final BlockList TO_PLACE_BLOCKS = new BlockList(BlockList.SCAFFOLD_PLACEABLE());
 
     private int delayTicks = 0;
     private boolean shouldWalk = false;

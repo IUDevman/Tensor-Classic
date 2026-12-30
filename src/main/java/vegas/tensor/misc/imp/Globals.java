@@ -346,6 +346,31 @@ public interface Globals {
         };
     }
 
+    default int[][] getFlatDirections(int startX, int startY, int startZ) {
+        return new int[][]{
+                {startX, startY, startZ + 1, 2},
+                {startX, startY, startZ - 1, 3},
+                {startX + 1, startY, startZ, 4},
+                {startX - 1, startY, startZ, 5}
+        };
+    }
+
+    default boolean hasSolidNeighbor(int[][] neighbors, BlockList blacklisted) {
+        for (int[] neighbor : neighbors) {
+            int nX = neighbor[0];
+            int nY = neighbor[1];
+            int nZ = neighbor[2];
+
+            int blockID = this.getWorld().getBlockId(nX, nY, nZ);
+
+            if (blockID != 0 && !blacklisted.containsBlock(blockID)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     default boolean isPlayerMoving2D() {
         return this.getPlayer().motionX != 0 || this.getPlayer().motionZ != 0;
     }

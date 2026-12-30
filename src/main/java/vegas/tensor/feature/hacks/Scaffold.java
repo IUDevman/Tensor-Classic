@@ -14,6 +14,8 @@ import vegas.tensor.misc.imp.hack.render.RenderOrder;
 import vegas.tensor.misc.imp.setting.settings.*;
 
 import java.awt.*;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -37,6 +39,7 @@ public final class Scaffold extends Render3DHack {
             "Camera® Sets coordinates to the player position even if in Freecam.",
             "Stop® Hack pauses if in Freecam."
     });
+    public final IntegerSetting blocksPerTick = new IntegerSetting("Blocks Per Tick", 1, 1, 2, "Blocks", "How many blocks to place each tick.");
     public final BooleanSetting airOnly = new BooleanSetting("Air Only", false, "Enable to only place blocks where air is (ignore replaceable and fluids).");
     public final BooleanSetting rotate = new BooleanSetting("Rotate", true, "Enable to adjust the players rotation to where you are placing. Managed by the global Rotation hack.");
     public final BooleanSetting swing = new BooleanSetting("Swing", true, "Swings the player's arm whenever a block is placed.");
@@ -58,15 +61,18 @@ public final class Scaffold extends Render3DHack {
             "Fill® Draws a shaded box.",
             "Both® Draws a shaded box with outlined edges."
     });
+    public final BooleanSetting mergeFaces = new BooleanSetting("Merge Faces", true, "Enable to merge nearby block ESPs into one big render.");
     public final IntegerSetting lineWidth = new IntegerSetting("Line Width", 2, 1, 5, "None", "How thick the outline line should be.");
     public final IntegerSetting fillAlpha = new IntegerSetting("Fill Alpha", 50, 0, 255, "None", "How transparent the render should be. Lower values = more transparent.");
     public final ColorSetting esp_color = new ColorSetting("ESP Color", new Color(255, 0, 0, 255), "Sets the color of the render for place positions.");
 
-    private BoxPos blockPlacingAt = null;
+    private final BlockList TO_PLACE_BLOCKS = new BlockList(BlockList.SCAFFOLD_PLACEABLE());
+
+    private final ArrayList<BoxPos> blocksToPlace = new ArrayList<>();
 
     @Override
     public void onDisable(boolean isNull) {
-        this.blockPlacingAt = null;
+        this.blocksToPlace.clear();
     }
 
     @Override
@@ -74,15 +80,18 @@ public final class Scaffold extends Render3DHack {
         double playerX = this.getPlayer().posX;
         double playerY = this.getPlayer().posY;
         double playerZ = this.getPlayer().posZ;
+        float playerYaw = this.getPlayer().rotationYaw;
 
         boolean shouldLevitate = false;
 
         HephFreecam freecam = this.getHackManager().getHack(HephFreecam.class);
 
+        boolean inFreecam = false;
+
         if (freecam != null && freecam.isEnabled()) {
 
             if (this.freecamMode.getValue().equals(Freecam.Stop)) {
-                this.blockPlacingAt = null;
+                this.blocksToPlace.clear();
                 return;
             }
 
@@ -90,6 +99,9 @@ public final class Scaffold extends Render3DHack {
                 playerX = freecam.oldX;
                 playerY = freecam.oldY;
                 playerZ = freecam.oldZ;
+                playerYaw = freecam.oldYaw;
+
+                inFreecam = true;
             }
 
         } else if (this.levitate.getValue() && this.getMinecraft().currentScreen == null && Keyboard.isKeyDown(this.getMinecraft().gameSettings.keyBindJump.keyCode)) {
@@ -98,25 +110,52 @@ public final class Scaffold extends Render3DHack {
             shouldLevitate = this.getWorld().getBlockId(downTwo.x, downTwo.y, downTwo.z) != 0;
         }
 
-        BoxPos coords = new BoxPos(MathHelper.floor_double(playerX), MathHelper.floor_double(playerY) - 2, MathHelper.floor_double(playerZ));
+        int startX = MathHelper.floor_double(playerX);
+        int startY = MathHelper.floor_double(playerY) - 2;
+        int startZ = MathHelper.floor_double(playerZ);
 
-        int blockID = this.getWorld().getBlockId(coords.x, coords.y, coords.z);
+        boolean moving = !inFreecam && (this.getPlayer().movementInput.moveForward != 0 || this.getPlayer().movementInput.moveStrafe != 0);
 
-        if (blockID == 0) {
-            this.placeBlock(coords, shouldLevitate);
+        this.blocksToPlace.clear();
+
+        if (moving) {
+            this.blocksToPlace.addAll(this.getBlocksToPlace(startX, startY, startZ, playerYaw));
+
+        } else {
+            int blockID = this.getWorld().getBlockId(startX, startY, startZ);
+
+            if (this.airOnly.getValue()) {
+                if (blockID == 0) {
+                    this.blocksToPlace.add(new BoxPos(startX, startY, startZ, true));
+                }
+
+            } else {
+                if (blockID == 0 || this.TO_PLACE_BLOCKS.containsBlock(blockID)) {
+                    this.blocksToPlace.add(new BoxPos(startX, startY, startZ, true));
+                }
+            }
+        }
+
+        if (this.blocksToPlace.isEmpty()) {
             return;
         }
 
-        if (this.airOnly.getValue()) {
-            this.blockPlacingAt = null;
-            return;
+        this.blocksToPlace.sort(Comparator.comparingInt((BoxPos boxPos) -> {
+            int mH = Math.abs(boxPos.x - startX) + Math.abs(boxPos.z - startZ);
+
+            return mH == 1 ? 0 : 1;
+
+        }).thenComparingDouble(boxPos -> this.getDistance(boxPos.x - startX, boxPos.y - startY, boxPos.z - startZ)));
+
+        int toPlace = Math.min(this.blocksPerTick.getValue(), this.blocksToPlace.size());
+
+        for (int i = 0; i < toPlace; i++) {
+            this.placeBlock(this.blocksToPlace.get(i), shouldLevitate);
         }
 
-        if (blockID == Block.waterMoving.blockID || blockID == Block.waterStill.blockID || blockID == Block.lavaMoving.blockID || blockID == Block.lavaStill.blockID || blockID == Block.fire.blockID || blockID == Block.snow.blockID) {
-            this.placeBlock(coords, shouldLevitate);
+        if (this.mergeFaces.getValue() && this.blocksToPlace.size() > 1) {
+            this.blocksToPlace.forEach(blockPos -> blockPos.updateNeighborMapFromArrayList(this.blocksToPlace));
         }
-
-        this.blockPlacingAt = null;
     }
 
     @Override
@@ -125,32 +164,50 @@ public final class Scaffold extends Render3DHack {
             return;
         }
 
-        if (this.blockPlacingAt == null) {
+        if (this.blocksToPlace.isEmpty()) {
             return;
         }
 
-        double rx = this.blockPlacingAt.x - RenderManager.renderPosX;
-        double ry = this.blockPlacingAt.y - RenderManager.renderPosY;
-        double rz = this.blockPlacingAt.z - RenderManager.renderPosZ;
-
-        double mx = 1 + rx;
-        double my = 1 + ry;
-        double mz = 1 + rz;
-
         Color color = this.esp_color.getValueRainbow();
 
-        switch ((RenderMode) this.renderMode.getValue()) {
-            case Outline:
-                this.drawOutlineBox(rx, ry, rz, mx, my, mz, this.lineWidth.getValue(), color);
-                break;
-            case Fill:
-                this.drawFillBox(rx, ry, rz, mx, my, mz, new Color(color.getRed(), color.getGreen(), color.getBlue(), this.fillAlpha.getValue()));
-                break;
-            case Both:
-                this.drawFillBox(rx, ry, rz, mx, my, mz, new Color(color.getRed(), color.getGreen(), color.getBlue(), this.fillAlpha.getValue()));
-                this.drawOutlineBox(rx, ry, rz, mx, my, mz, this.lineWidth.getValue(), color);
-                break;
-        }
+        this.blocksToPlace.forEach(boxPos -> {
+            double rx = boxPos.x - RenderManager.renderPosX;
+            double ry = boxPos.y - RenderManager.renderPosY;
+            double rz = boxPos.z - RenderManager.renderPosZ;
+
+            double mx = 1 + rx;
+            double my = 1 + ry;
+            double mz = 1 + rz;
+
+            if (this.mergeFaces.getValue() && this.blocksToPlace.size() > 1) {
+                switch ((RenderMode) this.renderMode.getValue()) {
+                    case Outline:
+                        this.drawOutlineBoxWithFaces(rx, ry, rz, mx, my, mz, this.lineWidth.getValue(), color, boxPos.getNeighborMap());
+                        break;
+                    case Fill:
+                        this.drawFillBoxWithFaces(rx, ry, rz, mx, my, mz, new Color(color.getRed(), color.getGreen(), color.getBlue(), this.fillAlpha.getValue()), boxPos.getNeighborMap());
+                        break;
+                    case Both:
+                        this.drawFillBoxWithFaces(rx, ry, rz, mx, my, mz, new Color(color.getRed(), color.getGreen(), color.getBlue(), this.fillAlpha.getValue()), boxPos.getNeighborMap());
+                        this.drawOutlineBoxWithFaces(rx, ry, rz, mx, my, mz, this.lineWidth.getValue(), color, boxPos.getNeighborMap());
+                        break;
+                }
+
+            } else {
+                switch ((RenderMode) this.renderMode.getValue()) {
+                    case Outline:
+                        this.drawOutlineBox(rx, ry, rz, mx, my, mz, this.lineWidth.getValue(), color);
+                        break;
+                    case Fill:
+                        this.drawFillBox(rx, ry, rz, mx, my, mz, new Color(color.getRed(), color.getGreen(), color.getBlue(), this.fillAlpha.getValue()));
+                        break;
+                    case Both:
+                        this.drawFillBox(rx, ry, rz, mx, my, mz, new Color(color.getRed(), color.getGreen(), color.getBlue(), this.fillAlpha.getValue()));
+                        this.drawOutlineBox(rx, ry, rz, mx, my, mz, this.lineWidth.getValue(), color);
+                        break;
+                }
+            }
+        });
     }
 
     @SuppressWarnings("unused")
@@ -159,6 +216,105 @@ public final class Scaffold extends Render3DHack {
             event.cancel();
         }
     }));
+
+    private ArrayList<BoxPos> getBlocksToPlace(int startX, int startY, int startZ, float yaw) {
+        ArrayList<BoxPos> toReturn = new ArrayList<>();
+
+        int direction = MathHelper.floor_double((double) ((yaw * 8.0F) / 360.0F) + 0.5D) & 7;
+
+        int targetX = startX;
+        int targetZ = startZ;
+
+        switch (direction) {
+            case 0:
+                targetZ = startZ + 1;
+                break;
+            case 1:
+                targetX = startX - 1;
+                break;
+            case 2:
+                targetX = startX - 1;
+                break;
+            case 3:
+                targetZ = startZ - 1;
+                break;
+            case 4:
+                targetZ = startZ - 1;
+                break;
+            case 5:
+                targetX = startX + 1;
+                break;
+            case 6:
+                targetX = startX + 1;
+                break;
+            case 7:
+                targetZ = startZ + 1;
+                break;
+        }
+
+        int centralBlockID = this.getWorld().getBlockId(startX, startY + 1, startZ);
+
+        if (centralBlockID == 0) {
+            targetX = startX;
+            targetZ = startZ;
+        }
+
+        int blockID = this.getWorld().getBlockId(targetX, startY, targetZ);
+
+        if (this.airOnly.getValue()) {
+            if (blockID == 0) {
+                toReturn.add(new BoxPos(targetX, startY, targetZ, true));
+            }
+
+        } else {
+            if (blockID == 0 || this.TO_PLACE_BLOCKS.containsBlock(blockID)) {
+                toReturn.add(new BoxPos(targetX, startY, targetZ, true));
+            }
+        }
+
+        if (!toReturn.isEmpty()) {
+            ArrayList<BoxPos> toAdd = new ArrayList<>();
+
+            toReturn.forEach(boxPos -> {
+                boolean hasSolidAdjacent = false;
+                BoxPos support = null;
+
+                for (int[] neighbor : this.getFlatDirections(boxPos.x, boxPos.y, boxPos.z)) {
+                    int nX = neighbor[0];
+                    int nZ = neighbor[2];
+
+                    if ((Math.abs(nX - startX) + Math.abs(nZ - startZ)) != 1) {
+                        continue;
+                    }
+
+                    int nBlockID = this.getWorld().getBlockId(nX, startY, nZ);
+
+                    if (nBlockID != 0 && !this.TO_PLACE_BLOCKS.containsBlock(nBlockID)) {
+                        hasSolidAdjacent = true;
+                        break;
+                    }
+
+                    if (support == null && this.hasSolidNeighbor(this.getFlatDirections(nX, startY, nZ), this.TO_PLACE_BLOCKS)) {
+                        boolean placeable = this.airOnly.getValue() ? nBlockID == 0 : (nBlockID == 0 || this.TO_PLACE_BLOCKS.containsBlock(nBlockID));
+
+                        if (placeable) {
+                            support = new BoxPos(nX, startY, nZ, true);
+                        }
+                    }
+                }
+
+                if (!hasSolidAdjacent && support != null) {
+                    toAdd.add(support);
+                }
+            });
+
+            if (!toAdd.isEmpty()) {
+                toReturn.addAll(toAdd);
+            }
+        }
+
+        return toReturn;
+    }
 
     private void placeBlock(BoxPos coords, boolean shouldLevitate) {
         int prevItem = this.getInventory().currentItem;
@@ -203,8 +359,6 @@ public final class Scaffold extends Render3DHack {
             int dirSide = direction[3];
 
             if (!this.getWorld().canBlockBePlacedAt(block.blockID, dirX, dirY, dirZ, true, dirSide)) {
-                this.blockPlacingAt = coords;
-
                 this.getMinecraft().playerController.sendPlaceBlock(this.getPlayer(), this.getWorld(), itemStack, dirX, dirY, dirZ, dirSide);
 
                 if (this.rotate.getValue()) {

@@ -82,6 +82,8 @@ public final class Platform extends Render3DHack {
 
     private int delayTicks = 0;
 
+    private final BlockList TO_PLACE_BLOCKS = new BlockList(BlockList.SCAFFOLD_PLACEABLE());
+
     private final ArrayList<BoxPos> blocksToPlace = new ArrayList<>();
 
     @Override
@@ -204,7 +206,7 @@ public final class Platform extends Render3DHack {
                         continue;
                     }
 
-                    if (blockID == Block.waterMoving.blockID || blockID == Block.waterStill.blockID || blockID == Block.lavaMoving.blockID || blockID == Block.lavaStill.blockID || blockID == Block.fire.blockID || blockID == Block.snow.blockID) {
+                    if (this.TO_PLACE_BLOCKS.containsBlock(blockID)) {
                         boxPos.add(new BoxPos(x, y, z, true));
                     }
                 }
