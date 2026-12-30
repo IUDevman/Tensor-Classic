@@ -63,7 +63,7 @@ public final class InventoryMove extends Hack {
         AutoWalk autoWalk = this.getHackManager().getHack(AutoWalk.class);
         AutoTunnel autoTunnel = this.getHackManager().getHack(AutoTunnel.class);
 
-        if (autoWalk.isEnabled() || (autoTunnel.isEnabled() && autoTunnel.shouldWalk)) {
+        if (autoWalk.isEnabled() || (autoTunnel.isEnabled() && autoTunnel.shouldWalk())) {
             this.getPlayer().handleKeyPress(this.getMinecraft().gameSettings.keyBindForward.keyCode, stop || !Keyboard.isKeyDown(this.getMinecraft().gameSettings.keyBindBack.keyCode));
             this.getPlayer().handleKeyPress(this.getMinecraft().gameSettings.keyBindBack.keyCode, !stop && Keyboard.isKeyDown(this.getMinecraft().gameSettings.keyBindBack.keyCode));
         } else {

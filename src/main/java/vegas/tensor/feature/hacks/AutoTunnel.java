@@ -51,7 +51,27 @@ public final class AutoTunnel extends Render3DHack {
     }
 
     public final BooleanSetting disableOnDisconnect = new BooleanSetting("Disable on Disconnect", false, "Enable to disable this hack if you disconnect from the server. Also effects world change.");
-    public final BooleanSetting walk = new BooleanSetting("Walk", true, "Enable to automatically walk forward while building tunnel.");
+    public final BooleanSetting walk = new BooleanSetting("Walk", true, "Enable to automatically walk forward while building tunnel.") {
+
+        @Override
+        public void setValue(Boolean VALUE) {
+            super.setValue(VALUE);
+
+            if (this.failsNullCheck()) {
+                return;
+            }
+
+            if (this.getValue()) {
+                return;
+            }
+
+            AutoTunnel autoTunnel = this.getHackManager().getHack(AutoTunnel.class);
+
+            if (autoTunnel != null && autoTunnel.isEnabled() && autoTunnel.shouldWalk()) {
+                autoTunnel.stopWalk();
+            }
+        }
+    };
     public final BooleanSetting safeWalk = new BooleanSetting("Safe Walk", true, "Prevents the player from falling off of ledges. Is useful if you run out of blocks.");
     public final BooleanSetting hoverPortals = new BooleanSetting("Hover Portals", true, "Enable to hover over portals that are below your feet while tunneling. Fixes a very edge-case.");
     public final BooleanSetting placeBlocks = new BooleanSetting("Place Blocks", true, "Enable to place blocks down at your feet.");
@@ -128,7 +148,7 @@ public final class AutoTunnel extends Render3DHack {
     private final BlockList TO_PLACE_BLOCKS = new BlockList(BlockList.SCAFFOLD_PLACEABLE());
 
     private int delayTicks = 0;
-    public boolean shouldWalk = false;
+    private boolean shouldWalk = false;
 
     @Override
     public void onEnable(boolean isNull) {
@@ -980,7 +1000,11 @@ public final class AutoTunnel extends Render3DHack {
         return -1;
     }
 
-    private void stopWalk() {
+    public boolean shouldWalk() {
+        return this.shouldWalk;
+    }
+
+    public void stopWalk() {
         if (this.shouldWalk) {
             this.updateAutoWalk(false);
         }
