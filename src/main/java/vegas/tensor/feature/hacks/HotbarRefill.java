@@ -71,7 +71,7 @@ public final class HotbarRefill extends Hack {
             }
 
             if (currentItem == null) {
-                if (shouldCheckDropItems && dropItems.isItemJunk(cachedItem)) {
+                if (shouldCheckDropItems && dropItems.isItemJunk(cachedItem, true)) {
                     this.resetItemCache();
                     return;
                 }
