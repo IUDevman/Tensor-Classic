@@ -235,8 +235,6 @@ public final class EncryptedChat extends Hack {
             toReturn[i] = c;
         }
 
-        System.out.println(toReturn);
-
         return toReturn;
     }
 

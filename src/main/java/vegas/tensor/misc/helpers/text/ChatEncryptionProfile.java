@@ -1,8 +1,5 @@
 package vegas.tensor.misc.helpers.text;
 
-import vegas.tensor.misc.helpers.TensorLogger;
-import vegas.tensor.misc.imp.Globals;
-
 import javax.crypto.Cipher;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
@@ -14,10 +11,30 @@ import java.security.MessageDigest;
  * @author Hoosiers
  * @since 12-31-2026
  */
-public final class ChatEncryptionProfile implements Globals {
+public final class ChatEncryptionProfile {
+
+    private static final long NO_BUCKET = Long.MIN_VALUE;
 
     private final char[] alphabet;
     private final byte[] key;
+
+    private final String[] commonWords = new String[]{
+            "the ", "you", "ing", "ing ", " and ", "that", "this", "have",
+            "what", "with", "lol", "lmao", "gg", "hey", "ok", "yes",
+            " is ", " to ", " a ", "for", "are", "was", "but", "not",
+            "can", "just", "like", "get", "got", "how", "why", "when",
+            "where", "who", "hi", "hello", "bye", "ty", "np", "brb",
+            "omg", "wtf", "idk", "imo", "btw", "rn", "u ", " ur "
+    };
+
+    private final int[] commonScores = new int[]{
+            5, 3, 2, 2, 3, 2, 2, 2,
+            2, 2, 4, 3, 3, 2, 2, 2,
+            2, 2, 1, 2, 2, 2, 2, 2,
+            2, 2, 2, 2, 2, 2, 2, 2,
+            2, 2, 2, 3, 2, 2, 2, 2,
+            2, 2, 2, 2, 2, 2, 1, 1
+    };
 
     public ChatEncryptionProfile(char[] alphabet, String key) {
         this.alphabet = alphabet.clone();
@@ -38,7 +55,7 @@ public final class ChatEncryptionProfile implements Globals {
             return toEncrypt;
         }
 
-        return this.transform(toEncrypt, true);
+        return this.transform(toEncrypt, true, NO_BUCKET);
     }
 
     public String decrypt(String toDecrypt) {
@@ -46,18 +63,35 @@ public final class ChatEncryptionProfile implements Globals {
             return toDecrypt;
         }
 
-        return this.transform(toDecrypt, false);
+        if (toDecrypt.length() <= 8) {
+            return this.transform(toDecrypt, false, NO_BUCKET);
+        }
+
+        long nowBucket = System.currentTimeMillis() / 10000L;
+
+        String best = null;
+        int bestScore = -1;
+
+        for (long b = nowBucket - 1; b <= nowBucket + 1; b++) {
+            String candidate = this.transform(toDecrypt, false, b);
+            int score = this.getReadabilityScore(candidate);
+
+            if (score > bestScore) {
+                bestScore = score;
+                best = candidate;
+            }
+        }
+
+        return best != null ? best : toDecrypt;
     }
 
-    private String transform(String input, boolean encrypt) {
+    private String transform(String input, boolean encrypt, long forcedBucket) {
         try {
-            byte[] keystream = this.generateKeystream(input.length());
-
+            byte[] keystream = this.generateKeystream(input.length(), forcedBucket);
             char[] out = new char[input.length()];
 
             for (int i = 0; i < input.length(); i++) {
                 char original = input.charAt(i);
-
                 int foundChar = this.indexOf(original);
 
                 if (foundChar < 0) {
@@ -65,15 +99,13 @@ public final class ChatEncryptionProfile implements Globals {
                     continue;
                 }
 
-                int clampedKeyStream = (keystream[i] & 0xFF) % this.alphabet.length;
-
+                int keyStream = (keystream[i] & 0xFF) % this.alphabet.length;
                 int resultChar;
 
                 if (encrypt) {
-                    resultChar = (foundChar + clampedKeyStream) % this.alphabet.length;
-
+                    resultChar = (foundChar + keyStream) % this.alphabet.length;
                 } else {
-                    resultChar = foundChar - clampedKeyStream;
+                    resultChar = foundChar - keyStream;
 
                     if (resultChar < 0) {
                         resultChar += this.alphabet.length;
@@ -85,22 +117,31 @@ public final class ChatEncryptionProfile implements Globals {
 
             return new String(out);
 
-        } catch (Exception ignored) {
-            this.getTensorLogger().log("Failed to transform message in EncryptedChat!", TensorLogger.Level.WARN);
+        } catch (GeneralSecurityException ignored) {
             return input;
         }
     }
 
-    private byte[] generateKeystream(int length) throws GeneralSecurityException {
+    private byte[] generateKeystream(int length, long forcedBucket) throws GeneralSecurityException {
         Cipher cipher = Cipher.getInstance("AES/CTR/NoPadding");
 
-        byte[] ivMaterial = new byte[this.key.length + 4];
+        boolean useBucket = length > 8;
+        byte[] ivMaterial = new byte[this.key.length + 4 + (useBucket ? 8 : 0)];
+
         System.arraycopy(this.key, 0, ivMaterial, 0, this.key.length);
 
         ivMaterial[this.key.length] = (byte) (length >>> 24);
         ivMaterial[this.key.length + 1] = (byte) (length >>> 16);
         ivMaterial[this.key.length + 2] = (byte) (length >>> 8);
         ivMaterial[this.key.length + 3] = (byte) length;
+
+        if (useBucket) {
+            long bucket = (forcedBucket != NO_BUCKET) ? forcedBucket : System.currentTimeMillis() / 10000L;
+
+            for (int i = 0; i < 8; i++) {
+                ivMaterial[this.key.length + 4 + i] = (byte) (bucket >>> (56 - i * 8));
+            }
+        }
 
         MessageDigest messageDigest = MessageDigest.getInstance("SHA-256");
         byte[] hash = messageDigest.digest(ivMaterial);
@@ -110,8 +151,36 @@ public final class ChatEncryptionProfile implements Globals {
 
         cipher.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(this.key, "AES"), new IvParameterSpec(iv));
 
-        byte[] zeros = new byte[length];
-        return cipher.doFinal(zeros);
+        return cipher.doFinal(new byte[length]);
+    }
+
+    private int getReadabilityScore(String toTest) {
+        if (toTest == null || toTest.isEmpty()) {
+            return 0;
+        }
+
+        int score = 0;
+
+        for (int i = 0; i < toTest.length(); i++) {
+            char textChar = toTest.charAt(i);
+
+            if ((textChar >= 'a' && textChar <= 'z') || (textChar >= 'A' && textChar <= 'Z') || textChar == ' ') {
+                score += 2;
+
+            } else if (textChar >= '0' && textChar <= '9') {
+                score += 1;
+            }
+        }
+
+        String lower = toTest.toLowerCase();
+
+        for (int i = 0; i < this.commonWords.length; i++) {
+            if (lower.contains(this.commonWords[i])) {
+                score += this.commonScores[i];
+            }
+        }
+
+        return score;
     }
 
     private int indexOf(char c) {
