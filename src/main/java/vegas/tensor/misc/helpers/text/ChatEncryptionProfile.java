@@ -14,12 +14,12 @@ import java.security.MessageDigest;
  * @author Hoosiers
  * @since 12-31-2026
  */
-public final class ChatEASEncryptionProfile implements Globals {
+public final class ChatEncryptionProfile implements Globals {
 
     private final char[] alphabet;
     private final byte[] key;
 
-    public ChatEASEncryptionProfile(char[] alphabet, String key) {
+    public ChatEncryptionProfile(char[] alphabet, String key) {
         this.alphabet = alphabet.clone();
 
         byte[] raw = key == null ? new byte[0] : key.getBytes(StandardCharsets.UTF_8);

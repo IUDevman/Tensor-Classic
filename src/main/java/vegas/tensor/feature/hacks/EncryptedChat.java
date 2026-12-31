@@ -6,7 +6,7 @@ import vegas.tensor.backend.events.variable.PacketChatReceivedEvent;
 import vegas.tensor.misc.event.EventAction;
 import vegas.tensor.misc.event.imp.EventPriority;
 import vegas.tensor.misc.helpers.text.ChatColor;
-import vegas.tensor.misc.helpers.text.ChatEASEncryptionProfile;
+import vegas.tensor.misc.helpers.text.ChatEncryptionProfile;
 import vegas.tensor.misc.imp.hack.Category;
 import vegas.tensor.misc.imp.hack.Hack;
 import vegas.tensor.misc.imp.setting.settings.BooleanSetting;
@@ -35,7 +35,7 @@ public final class EncryptedChat extends Hack {
     private final ArrayList<String> toTranslate = new ArrayList<>();
     private boolean isCollecting = false;
 
-    private ChatEASEncryptionProfile chatEASEncryptionProfile = null;
+    private ChatEncryptionProfile encryptionProfile = null;
     private String lastKey = "";
 
     @Override
@@ -43,7 +43,7 @@ public final class EncryptedChat extends Hack {
         this.toTranslate.clear();
         this.isCollecting = false;
 
-        this.chatEASEncryptionProfile = null;
+        this.encryptionProfile = null;
         this.lastKey = "";
     }
 
@@ -55,7 +55,7 @@ public final class EncryptedChat extends Hack {
 
             this.updateEncryptionProfile();
 
-            if (this.chatEASEncryptionProfile == null) {
+            if (this.encryptionProfile == null) {
                 this.toTranslate.clear();
                 return;
             }
@@ -81,7 +81,7 @@ public final class EncryptedChat extends Hack {
                         return;
                     }
                 }
-                String decrypted = sender + " " + this.getColorForSender(sender) + this.chatEASEncryptionProfile.decrypt(toTranslate);
+                String decrypted = sender + " " + this.getColorForSender(sender) + this.encryptionProfile.decrypt(toTranslate);
 
                 ChatTimestamp chatTimestamp = this.getHackManager().getHack(ChatTimestamp.class);
 
@@ -123,7 +123,7 @@ public final class EncryptedChat extends Hack {
             event.ARGS = event.ARGS.substring(0, 94);
         }
 
-        String encrypted = this.chatEASEncryptionProfile.encrypt(event.ARGS);
+        String encrypted = this.encryptionProfile.encrypt(event.ARGS);
 
         event.ARGS = "¿tc" + encrypted + "¿tc";
         event.isEncrypted = true;
@@ -164,7 +164,7 @@ public final class EncryptedChat extends Hack {
                 this.updateEncryptionProfile();
 
                 String encrypted = cleanBody.substring(3, cleanBody.length() - 3);
-                String decrypted = this.chatEASEncryptionProfile.decrypt(encrypted);
+                String decrypted = this.encryptionProfile.decrypt(encrypted);
 
                 ChatTimestamp chatTimestamp = this.getHackManager().getHack(ChatTimestamp.class);
 
@@ -217,11 +217,11 @@ public final class EncryptedChat extends Hack {
     }));
 
     private void updateEncryptionProfile() {
-        if (this.secretKey.getValue().equals(this.lastKey) && this.chatEASEncryptionProfile != null) {
+        if (this.secretKey.getValue().equals(this.lastKey) && this.encryptionProfile != null) {
             return;
         }
 
-        this.chatEASEncryptionProfile = new ChatEASEncryptionProfile(this.getMCAlphabet(), this.secretKey.getValue());
+        this.encryptionProfile = new ChatEncryptionProfile(this.getMCAlphabet(), this.secretKey.getValue());
 
         this.lastKey = this.secretKey.getValue();
     }
