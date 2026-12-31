@@ -12,7 +12,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import vegas.tensor.backend.MixinPriority;
 import vegas.tensor.backend.TensorRedirect;
-import vegas.tensor.feature.hacks.AntiJitter;
 import vegas.tensor.misc.imp.Globals;
 
 import java.nio.IntBuffer;
@@ -64,9 +63,7 @@ public final class RenderListMixin implements Globals {
             return;
         }
 
-        AntiJitter antiJitter = this.getHackManager().getHack(AntiJitter.class);
-
-        if (antiJitter != null && antiJitter.isEnabled()) {
+        if (this.isAntiJitterEnabled()) {
             this.field_1235_h = true;
             this.field_1236_g.clear();
             this.field_1242_a = x;
@@ -88,9 +85,7 @@ public final class RenderListMixin implements Globals {
             return;
         }
 
-        AntiJitter antiJitter = this.getHackManager().getHack(AntiJitter.class);
-
-        if (antiJitter != null && antiJitter.isEnabled()) {
+        if (this.isAntiJitterEnabled()) {
             GL11.glTranslated(this.field_1242_a - this.dX, this.field_1241_b - this.dY, this.field_1240_c - this.dZ);
 
         } else {

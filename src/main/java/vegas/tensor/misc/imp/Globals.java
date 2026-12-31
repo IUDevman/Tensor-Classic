@@ -8,10 +8,7 @@ import vegas.tensor.backend.mixins.accessors.GuiIngameAccessor;
 import vegas.tensor.backend.mixins.accessors.ItemToolAccessor;
 import vegas.tensor.backend.mixins.accessors.NetClientHandlerAccessor;
 import vegas.tensor.backend.mixins.accessors.NetworkManagerAccessor;
-import vegas.tensor.feature.hacks.AutoNine;
-import vegas.tensor.feature.hacks.AutoReconnect;
-import vegas.tensor.feature.hacks.HephFreecam;
-import vegas.tensor.feature.hacks.Xray;
+import vegas.tensor.feature.hacks.*;
 import vegas.tensor.feature.managers.*;
 import vegas.tensor.misc.event.EventAction;
 import vegas.tensor.misc.event.imp.Event;
@@ -142,6 +139,16 @@ public interface Globals {
         }
 
         return autoReconnect.isEnabled();
+    }
+
+    default boolean isAntiJitterEnabled() {
+        AntiJitter antiJitter = this.getHackManager().getHack(AntiJitter.class);
+
+        if (antiJitter == null) {
+            return false;
+        }
+
+        return antiJitter.isEnabled();
     }
 
     default boolean shouldCallEvent(Class<? extends Event<?>> eventClass) {

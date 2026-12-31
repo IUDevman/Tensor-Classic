@@ -13,6 +13,12 @@ import vegas.tensor.misc.imp.hack.Hack;
 public final class AntiJitter extends Hack {
 
     /**
+     * @see vegas.tensor.backend.mixins.BlockFireMixin
+     * @see vegas.tensor.backend.mixins.BlockFurnaceMixin
+     * @see vegas.tensor.backend.mixins.BlockRedstoneRepeaterMixin
+     * @see vegas.tensor.backend.mixins.BlockRedstoneTorchMixin
+     * @see vegas.tensor.backend.mixins.BlockTorchMixin
+     * @see vegas.tensor.backend.mixins.RenderBlocksMixin
      * @see RenderListMixin
      */
 }
