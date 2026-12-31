@@ -11,6 +11,7 @@ import java.security.MessageDigest;
  * @author Hoosiers
  * @since 12-31-2026
  */
+
 public final class ChatEncryptionProfile {
 
     private static final long NO_BUCKET = Long.MIN_VALUE;
@@ -67,22 +68,26 @@ public final class ChatEncryptionProfile {
             return this.transform(toDecrypt, false, NO_BUCKET);
         }
 
-        long nowBucket = System.currentTimeMillis() / 10000L;
+        int nowBucket = Math.toIntExact(System.currentTimeMillis() / 10000L);
 
-        String best = null;
-        int bestScore = -1;
+        String best = this.transform(toDecrypt, false, nowBucket);
+        int bestScore = this.getReadabilityScore(best);
 
-        for (long b = nowBucket - 1; b <= nowBucket + 1; b++) {
-            String candidate = this.transform(toDecrypt, false, b);
+        for (int testBucket = nowBucket - 1; testBucket <= nowBucket + 1; testBucket++) {
+            if (testBucket == nowBucket) {
+                continue;
+            }
+
+            String candidate = this.transform(toDecrypt, false, testBucket);
             int score = this.getReadabilityScore(candidate);
 
-            if (score > bestScore) {
+            if (score >= bestScore + 4) {
                 bestScore = score;
                 best = candidate;
             }
         }
 
-        return best != null ? best : toDecrypt;
+        return best;
     }
 
     private String transform(String input, boolean encrypt, long forcedBucket) {
@@ -103,21 +108,22 @@ public final class ChatEncryptionProfile {
                 int resultChar;
 
                 if (encrypt) {
-                    resultChar = (foundChar + keyStream) % this.alphabet.length;
+                    resultChar = Math.floorMod(foundChar + keyStream, this.alphabet.length);
                 } else {
-                    resultChar = foundChar - keyStream;
-
-                    if (resultChar < 0) {
-                        resultChar += this.alphabet.length;
-                    }
+                    resultChar = Math.floorMod(foundChar - keyStream, this.alphabet.length);
                 }
 
-                out[i] = this.alphabet[resultChar];
+                if (resultChar < 0 || resultChar >= this.alphabet.length) {
+                    out[i] = original;
+
+                } else {
+                    out[i] = this.alphabet[resultChar];
+                }
             }
 
             return new String(out);
 
-        } catch (GeneralSecurityException ignored) {
+        } catch (Exception ignored) {
             return input;
         }
     }

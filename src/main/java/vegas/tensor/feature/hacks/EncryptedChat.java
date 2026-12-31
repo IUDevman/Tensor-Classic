@@ -34,6 +34,7 @@ public final class EncryptedChat extends Hack {
 
     private final ArrayList<String> toTranslate = new ArrayList<>();
     private boolean isCollecting = false;
+    private String collectingSender = null;
 
     private ChatEncryptionProfile encryptionProfile = null;
     private String lastKey = "";
@@ -42,6 +43,7 @@ public final class EncryptedChat extends Hack {
     public void onDisable(boolean isNull) {
         this.toTranslate.clear();
         this.isCollecting = false;
+        this.collectingSender = null;
 
         this.encryptionProfile = null;
         this.lastKey = "";
@@ -51,49 +53,42 @@ public final class EncryptedChat extends Hack {
     public void onClientTick() {
         if (!this.toTranslate.isEmpty() && !this.isCollecting) {
             StringBuilder builder = new StringBuilder();
+
+            for (int i = 0; i < this.toTranslate.size(); i++) {
+                String string = this.toTranslate.get(i);
+
+                if (!string.startsWith("¿tc") && string.replace(" ", "").equalsIgnoreCase("¿tc")) {
+                    this.toTranslate.set(i, "¿tc");
+                }
+            }
+
             this.toTranslate.forEach(builder::append);
 
             this.updateEncryptionProfile();
 
             if (this.encryptionProfile == null) {
                 this.toTranslate.clear();
+                this.collectingSender = null;
                 return;
             }
 
-            String full = builder.toString();
+            String fullBody = builder.toString();
 
-            int firstSpace = full.indexOf(' ');
-
-            if (firstSpace != -1) {
-                String sender = full.substring(0, firstSpace);
-                String toTranslate = full.substring(firstSpace + 1);
-
-                if (toTranslate.startsWith("¿tc")) {
-                    if (toTranslate.endsWith("¿tc") && toTranslate.length() >= 6) {
-                        toTranslate = toTranslate.substring(3, toTranslate.length() - 3);
-
-                    } else {
-                        if (this.toTranslate.size() > 5) {
-                            this.toTranslate.clear();
-                            this.isCollecting = false;
-                        }
-
-                        return;
-                    }
-                }
-                String decrypted = sender + " " + this.getColorForSender(sender) + this.encryptionProfile.decrypt(toTranslate);
+            if (this.collectingSender != null && fullBody.startsWith("¿tc") && fullBody.endsWith("¿tc") && fullBody.length() >= 6) {
+                String payload = fullBody.substring(3, fullBody.length() - 3);
+                String decrypted = this.collectingSender + " " + this.getColorForSender(this.collectingSender) + this.encryptionProfile.decrypt(payload);
 
                 ChatTimestamp chatTimestamp = this.getHackManager().getHack(ChatTimestamp.class);
 
                 if (chatTimestamp != null && chatTimestamp.isEnabled()) {
                     chatTimestamp.handleCustomMessages(decrypted);
-
                 } else {
                     this.sendMessageWithLinesColor(decrypted);
                 }
             }
 
             this.toTranslate.clear();
+            this.collectingSender = null;
         }
     }
 
@@ -150,13 +145,7 @@ public final class EncryptedChat extends Hack {
                 return;
             }
 
-            if (this.isCollecting) {
-                this.toTranslate.clear();
-                this.isCollecting = false;
-            }
-
             int rawSpace = event.message.indexOf(' ');
-
             String rawSender = event.message.substring(0, rawSpace);
             String cleanBody = event.message.substring(rawSpace + 1).replaceAll("§.", "");
 
@@ -171,7 +160,6 @@ public final class EncryptedChat extends Hack {
                 if (chatTimestamp != null && chatTimestamp.isEnabled()) {
                     chatTimestamp.handleCustomMessages(rawSender + " " + this.getColorForSender(rawSender) + decrypted);
                     event.cancel();
-
                 } else {
                     event.message = rawSender + " " + this.getColorForSender(rawSender) + decrypted;
                 }
@@ -180,10 +168,9 @@ public final class EncryptedChat extends Hack {
             }
 
             this.toTranslate.clear();
+            this.collectingSender = rawSender;
             this.isCollecting = true;
-
-            this.toTranslate.add(rawSender + " " + cleanBody);
-
+            this.toTranslate.add(cleanBody);
             event.cancel();
 
         } else {
@@ -195,19 +182,17 @@ public final class EncryptedChat extends Hack {
 
                 if (sender.startsWith("<") && sender.endsWith(">") && body.startsWith("¿tc")) {
                     this.toTranslate.clear();
+                    this.collectingSender = null;
                     this.isCollecting = false;
                     return;
                 }
             }
 
             this.toTranslate.add(clean);
-
             event.cancel();
 
             StringBuilder combined = new StringBuilder();
-
             this.toTranslate.forEach(combined::append);
-
             String full = combined.toString();
 
             if (full.endsWith("¿tc")) {
