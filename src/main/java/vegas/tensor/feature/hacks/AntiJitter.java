@@ -9,7 +9,7 @@ import vegas.tensor.misc.imp.hack.Hack;
  * @since 12-20-2026
  */
 
-@Hack.Info(name = "AntiJitter", category = Category.Render, description = "Prevents the world rendering jitter when far from spawn.", enabled = true)
+@Hack.Info(name = "AntiJitter", category = Category.Render, description = "Prevents rendering jitter when far from spawn.", enabled = true)
 public final class AntiJitter extends Hack {
 
     /**

@@ -59,7 +59,7 @@ To be released.
 2. **New Hack - EncryptedChat** — Select and share your encryption profile, or use the default. Encrypts outgoing messages into the chat and decrypts incoming encrypted messages.
 3. **New Hack - AutoTunnel** — Automatically walks, places blocks at your feet, and breaks blocks ahead to make several kinds of tunnels. Can lock your yaw too. Very customizable and good for walking to the world border.
 4. **New Hack - NoThrowNine** — Prevents you from dropping tools in the slot 9 position with the drop key.
-5. **New Hack - AntiJitter** — Prevents the world render jitter when far away from spawn.
+5. **New Hack - AntiJitter** — Prevents the render jitter when far away from spawn.
 6. **New Hack - ChatHelper** — Adds buttons to the chat to copy/paste/paste with a (dot) instead of "." to the chat, and added a chat history (arrow up/down to go through history). All toggleable.
 7. **New Hack - DropItems** — Select what blocks and items to drop, and the hack drops them. Useful for dropping signs while AFK mining to the world border.
 8. **New Hack - LongHotbar** — Allows you to scroll to slot 9 with your mouse.

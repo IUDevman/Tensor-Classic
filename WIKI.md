@@ -798,7 +798,7 @@ This document lists all available **hacks** (modules) and **commands** in Tensor
 
 #### AntiJitter
 
-**Description:** Prevents the world rendering jitter when far from spawn.
+**Description:** Prevents rendering jitter when far from spawn.
 
 *No settings.*
 
