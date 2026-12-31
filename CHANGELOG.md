@@ -56,7 +56,7 @@ To be released.
 
 ### New Features
 1. **New Hack - Aimbot** — Select entities to target; the hack automatically points at the best position to shoot, and optionally shoots the bow for you.
-2. **New Hack - EncryptedChat** — Select and share your encryption profile, or use the default. Encrypts outgoing messages into the chat and decrypts incoming encrypted messages.
+2. **New Hack - EncryptedChat** — Encrypts outgoing messages into the chat and decrypts incoming encrypted messages with AES-256.
 3. **New Hack - AutoTunnel** — Automatically walks, places blocks at your feet, and breaks blocks ahead to make several kinds of tunnels. Can lock your yaw too. Very customizable and good for walking to the world border.
 4. **New Hack - NoThrowNine** — Prevents you from dropping tools in the slot 9 position with the drop key.
 5. **New Hack - AntiJitter** — Prevents the render jitter when far away from spawn.
