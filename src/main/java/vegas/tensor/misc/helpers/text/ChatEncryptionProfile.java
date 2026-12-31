@@ -8,6 +8,7 @@ import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
 
 /**
  * @author Hoosiers
@@ -93,12 +94,23 @@ public final class ChatEncryptionProfile implements Globals {
     private byte[] generateKeystream(int length) throws GeneralSecurityException {
         Cipher cipher = Cipher.getInstance("AES/CTR/NoPadding");
 
-        byte[] iv = new byte[16];
+        byte[] ivMaterial = new byte[this.key.length + 4];
+        System.arraycopy(this.key, 0, ivMaterial, 0, this.key.length);
 
-        cipher.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(key, "AES"), new IvParameterSpec(iv));
+        ivMaterial[this.key.length] = (byte) (length >>> 24);
+        ivMaterial[this.key.length + 1] = (byte) (length >>> 16);
+        ivMaterial[this.key.length + 2] = (byte) (length >>> 8);
+        ivMaterial[this.key.length + 3] = (byte) length;
+
+        MessageDigest messageDigest = MessageDigest.getInstance("SHA-256");
+        byte[] hash = messageDigest.digest(ivMaterial);
+
+        byte[] iv = new byte[16];
+        System.arraycopy(hash, 0, iv, 0, 16);
+
+        cipher.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(this.key, "AES"), new IvParameterSpec(iv));
 
         byte[] zeros = new byte[length];
-
         return cipher.doFinal(zeros);
     }
 
