@@ -31,7 +31,7 @@ repositories {
         url = "https://jitpack.io"
     }
     maven {
-        url = "https://github.com/FreeCliff/maven/raw/master"
+        url = "https://github.com/IUDevman/tensor-maven/raw/main"
     }
     mavenCentral()
 }
