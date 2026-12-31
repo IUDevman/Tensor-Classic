@@ -67,12 +67,13 @@ To be released.
 10. **New Hack - Strafe** — Adjusts your movement speed to where you are facing.
 11. **New Hack - Reach** — Allows you to reach farther to break or place blocks, and to attack/interact with entities.
 12. **New Command - WorldTime** — Tells the current world time, even when in the nether, in chat.
-13. Reworked Translate — Added option to translate outbound messages or incoming ones. Uses DeepL for translations and Lingua for translation detection. Added transliteration so characters that are not supported by MC chat are swapped with their respective Latin characters or phonemics. Can now translate Bulgarian, Indonesian, Greek, Russian, Ukrainian, and Vietnamese.
-14. New Flat (2D) Tracers — For Tracers and Search hack, draws tracers in 2D instead of 3D. This has the added benefit of looking cool (no tracer cutting behind you) and allows for view bobbing with tracers.
-15. Added save position mode to HephFreecam — This sets the position of your freecam to what it was before toggle.
-16. Added option for BreakProgress hack to not render breaking particles.
-17. Added option to set the brightness for Fullbright.
-18. Reworked Scaffold hack for better performance.
+13. **New Hack - SlowFall** — Allows you to fall slowly for a defined period of time.
+14. Reworked Translate — Added option to translate outbound messages or incoming ones. Uses DeepL for translations and Lingua for translation detection. Added transliteration so characters that are not supported by MC chat are swapped with their respective Latin characters or phonemics. Can now translate Bulgarian, Indonesian, Greek, Russian, Ukrainian, and Vietnamese.
+15. New Flat (2D) Tracers — For Tracers and Search hack, draws tracers in 2D instead of 3D. This has the added benefit of looking cool (no tracer cutting behind you) and allows for view bobbing with tracers.
+16. Added save position mode to HephFreecam — This sets the position of your freecam to what it was before toggle.
+17. Added option for BreakProgress hack to not render breaking particles.
+18. Added option to set the brightness for Fullbright.
+19. Reworked Scaffold hack for better performance.
 
 ### Fixes
 1. Fixed KillAura targeting duplication.
@@ -86,6 +87,7 @@ To be released.
 9. Made the Capes hack automatically render a cape for your player without having to add it to the config.
 10. Made BreakProgress only render for the player's breaking.
 11. Fixed hostile entity-targeting hacks (KillAura, Tracers, EntityESP, etc) not being able to target the event human mob (2beta2t exclusive).
+12. Added death check for Sneak hack.
 
 ### Misc
 1. Added default values to hack setting descriptions.

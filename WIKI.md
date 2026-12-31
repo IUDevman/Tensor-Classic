@@ -383,14 +383,15 @@ This document lists all available **hacks** (modules) and **commands** in Tensor
 
 ---
 
-#### Strafe
+#### SlowFall
 
-**Description:** Adjusts your player speed to where you are pointing.
+**Description:** Slows the rate in which the player falls. Probably will get you kicked lol.
 
 **Settings:**
 
-- **Sneak** *(Boolean)* — Enable to strafe while sneaking.
-- **Fluids** *(Boolean)* — Enable to strafe while in water/lava.
+- **Multiplier** *(Double (None))* — The amount of slowdown you should experience when falling. Lower = slower.
+- **Ground Time** *(Integer (Ticks))* — This is the amount of ticks that the hack will wait after jumping before activating slow fall.
+- **Max Air Time** *(Integer (Ticks))* — How long slow fall should be applied (20 ticks = 1 second).
 
 ---
 
@@ -412,6 +413,17 @@ This document lists all available **hacks** (modules) and **commands** in Tensor
 **Settings:**
 
 - **Height** *(Double (Blocks))* — How high up should you step. Vanilla = 1.0, block + slab = 1.2, any higher triggers NoCheat.
+
+---
+
+#### Strafe
+
+**Description:** Adjusts your player speed to where you are pointing.
+
+**Settings:**
+
+- **Sneak** *(Boolean)* — Enable to strafe while sneaking.
+- **Fluids** *(Boolean)* — Enable to strafe while in water/lava.
 
 ---
 
