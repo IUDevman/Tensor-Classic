@@ -40,7 +40,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: mkdir -p staging; JAR=$(find build/libs -name '*.jar' ! -name '*-remapped.jar' | head -1); if [ -n "$JAR" ]; then cp "$JAR" "staging/tensor-classic-${{ steps.vars.outputs.tag }}.jar"; else exit 1; fi
       - name: create pre-release
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/dev-1.4.0'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.vars.outputs.tag }}
