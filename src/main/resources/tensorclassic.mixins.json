@@ -18,6 +18,7 @@
     "BlockStairsMixin",
     "BlockTorchMixin",
     "ChunkProviderMixin",
+    "ControllerEnvironmentMixin",
     "EntityMixin",
     "EntityPlayerMixin",
     "InventoryPlayerMixin",
