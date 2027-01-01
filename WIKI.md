@@ -1419,6 +1419,8 @@ This document lists all available **hacks** (modules) and **commands** in Tensor
 **Settings:**
 
 - **Secret Key** *(EncryptedString)* — Secret key used for AES0-256 encryption. Do not use the default, recommended to set a 32 character key (only loads first 32 chars). Share with friends for decryption.
+- **Min Bucket Chars** *(Integer (Chars))* — This is the minimum length of chars to use time-based IV encryption with bucketing decryption. Lower number = less decryption accuracy, but bucketed messages are more secure.
+- **Bucket Time** *(Integer (Seconds))* — This is the amount of time between the bucket IV changing. Lower values reset faster, so more secure, but may have lag-based errors. Recommended setting is 5-10 seconds.
 - **Encrypt Messages** *(Boolean)* — Disable to not send encrypted messages, but you can still read them.
 - **Received Color** *(Enum)* — This sets the text color for decrypted messages that were sent by other players.
 - **Self Color** *(Enum)* — This sets the text color for decrypted messages that were sent by you.

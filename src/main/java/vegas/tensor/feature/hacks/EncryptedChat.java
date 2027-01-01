@@ -12,6 +12,7 @@ import vegas.tensor.misc.imp.hack.Hack;
 import vegas.tensor.misc.imp.setting.settings.BooleanSetting;
 import vegas.tensor.misc.imp.setting.settings.EncryptedStringSetting;
 import vegas.tensor.misc.imp.setting.settings.EnumSetting;
+import vegas.tensor.misc.imp.setting.settings.IntegerSetting;
 
 import java.util.ArrayList;
 
@@ -24,6 +25,8 @@ import java.util.ArrayList;
 public final class EncryptedChat extends Hack {
 
     public final EncryptedStringSetting secretKey = new EncryptedStringSetting("Secret Key", "Default (Input your new private key)", "Secret key used for AES0-256 encryption. Do not use the default, recommended to set a 32 character key (only loads first 32 chars). Share with friends for decryption.");
+    public final IntegerSetting minBucketChars = new IntegerSetting("Min Bucket Chars", 4, 1, 16, "Chars", "This is the minimum length of chars to use time-based IV encryption with bucketing decryption. Lower number = less decryption accuracy, but bucketed messages are more secure.");
+    public final IntegerSetting bucketTime = new IntegerSetting("Bucket Time", 5, 1, 20, "Seconds", "This is the amount of time between the bucket IV changing. Lower values reset faster, so more secure, but may have lag-based errors. Recommended setting is 5-10 seconds.");
     public final BooleanSetting sendEncrypted = new BooleanSetting("Encrypt Messages", true, "Disable to not send encrypted messages, but you can still read them.");
     public final EnumSetting incomingColorOther = new EnumSetting("Received Color", ChatColor.AQUA, new String[]{
             "This sets the text color for decrypted messages that were sent by other players."
@@ -38,6 +41,8 @@ public final class EncryptedChat extends Hack {
 
     private ChatEncryptionProfile encryptionProfile = null;
     private String lastKey = "";
+    private int lastBucketChars = 0;
+    private int lastBucketTime = 0;
 
     @Override
     public void onDisable(boolean isNull) {
@@ -47,6 +52,8 @@ public final class EncryptedChat extends Hack {
 
         this.encryptionProfile = null;
         this.lastKey = "";
+        this.lastBucketChars = 0;
+        this.lastBucketTime = 0;
     }
 
     @Override
@@ -202,11 +209,15 @@ public final class EncryptedChat extends Hack {
     }));
 
     private void updateEncryptionProfile() {
-        if (this.secretKey.getValue().equals(this.lastKey) && this.encryptionProfile != null) {
+        if (this.encryptionProfile != null && this.secretKey.getValue().equals(this.lastKey) && this.minBucketChars.getValue().equals(this.lastBucketChars) && this.bucketTime.getValue().equals(this.lastBucketTime)) {
             return;
         }
 
-        this.encryptionProfile = new ChatEncryptionProfile(this.getMCAlphabet(), this.secretKey.getValue());
+        this.lastBucketChars = this.minBucketChars.getValue();
+
+        this.lastBucketTime = this.bucketTime.getValue();
+
+        this.encryptionProfile = new ChatEncryptionProfile(this.getMCAlphabet(), this.secretKey.getValue(), this.minBucketChars.getValue(), this.bucketTime.getValue());
 
         this.lastKey = this.secretKey.getValue();
     }
