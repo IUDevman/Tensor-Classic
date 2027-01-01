@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <strong>For Beta 1.7.3 using Babric. GUI bind is right shift and commands is "-".</strong>
+  <strong>For Beta 1.7.3 using the Babric loader. ClickGUI default bind is right shift and commands is "-".</strong>
 </p>
 
 <details>
@@ -113,6 +113,10 @@
 
 </details>
 
-  <a href="https://github.com/IUDevman/Tensor-Classic/blob/main/WIKI.md">Click To View The Wiki</a><br>
+
+  <a href="https://github.com/IUDevman/Tensor-Classic/releases/tag/r1.3.0">Click To Download Latest Release</a><br>
+  <a href="https://github.com/IUDevman/Tensor-Classic/releases">Click To Go To Releases</a><br>
+
   <a href="https://github.com/IUDevman/Tensor-Classic/blob/main/CHANGELOG.md">Click To View The Changelog</a><br>
-  <a href="https://github.com/IUDevman/Tensor-Classic/releases">Click To Go To Releases</a>
+  <a href="https://github.com/IUDevman/Tensor-Classic/blob/main/WIKI.md">Click To View The Wiki</a><br>
+

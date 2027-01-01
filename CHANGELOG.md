@@ -52,7 +52,7 @@ Released on December 15th, 2026.
 
 ## Tensor r1.3.0
 
-To be released.
+Released on January 1st, 2027.
 
 ### New Features
 1. **New Hack - Aimbot** — Select entities to target; the hack automatically points at the best position to shoot, and optionally shoots the bow for you.

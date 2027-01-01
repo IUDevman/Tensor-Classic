@@ -21,6 +21,7 @@ import java.util.ArrayList;
  * @since 12-17-2026
  */
 
+//Cool to talk to friends with but would obviously not suggest putting anything sensitive in chat with this!
 @Hack.Info(name = "EncryptedChat", category = Category.Misc, description = "Encrypts sent chat messages and decrypts ones received from your friends with AES-256.")
 public final class EncryptedChat extends Hack {
 
