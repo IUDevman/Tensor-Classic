@@ -64,7 +64,7 @@ public final class SlowFall extends Hack {
             return;
         }
 
-        if (!this.shiftMode.getValue().equals(ShiftMode.None) && Keyboard.isKeyDown(this.getMinecraft().gameSettings.keyBindSneak.keyCode)) {
+        if (this.getMinecraft().currentScreen == null && !this.shiftMode.getValue().equals(ShiftMode.None) && Keyboard.isKeyDown(this.getMinecraft().gameSettings.keyBindSneak.keyCode)) {
             if (this.shiftMode.getValue().equals(ShiftMode.Stop)) {
                 this.paused = true;
             }
